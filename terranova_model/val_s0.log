@@ -1,0 +1,92 @@
+front end v4 (line4); classifier runs/real_v4_s0/terranova_classifier.onnx; dark loo; border 8 px; 80 frames from 2 day(s)
+
+=== 1. False alarms on real frames (nothing injected) ===
+  2026046 seq 0: 40 frames, 16 - FINE_POINT, 14:48-15:40; dark: leave-one-out median of 39 frames
+    candidates/frame (median) 26, p>=0.2: 5, p>=0.3: 1, p>=0.5: 0, p>=0.7: 0
+    tracks: p>=0/3fr: 55; p>=0/4fr: 9; p>=0.2/3fr: 8; p>=0.2/4fr: 1; p>=0.3/3fr: 1; p>=0.3/4fr: 1; p>=0.5/3fr: 0; p>=0.5/4fr: 0; p>=0.7/3fr: 0; p>=0.7/4fr: 0
+  2026270 seq 0: 1 frames, 07 - COARSE_BRAKE, 21:52-21:52: SKIPPED (slewing: alerts inhibited by design)
+  2026270 seq 1: 19 frames, 06 - ST_ACQUIRE, 21:53-22:05: SKIPPED (slewing: alerts inhibited by design)
+  2026270 seq 2: 1 frames, 12 - FINE_HOLD, 22:06-22:06: SKIPPED (slewing: alerts inhibited by design)
+  2026270 seq 3: 1 frames, 13 - FINE_SLEW, 22:06-22:06: SKIPPED (slewing: alerts inhibited by design)
+  2026270 seq 4: 18 frames, 16 - FINE_POINT, 22:07-22:18; dark: leave-one-out median of 17 frames
+    candidates/frame (median) 31, p>=0.2: 12, p>=0.3: 2, p>=0.5: 0, p>=0.7: 0
+    tracks: p>=0/3fr: 7; p>=0/4fr: 2; p>=0.2/3fr: 1; p>=0.2/4fr: 0; p>=0.3/3fr: 0; p>=0.3/4fr: 0; p>=0.5/3fr: 0; p>=0.5/4fr: 0; p>=0.7/3fr: 0; p>=0.7/4fr: 0
+
+  total: 56 difference frames from 2 day(s)
+  setting        false tracks  per 100 frames  95% upper / 100 frames
+  p>=0/3fr                 62          110.71                  136.78
+  p>=0/4fr                 11           19.64                   32.51
+  p>=0.2/3fr                9           16.07                   28.05
+  p>=0.2/4fr                1            1.79                    8.47
+  p>=0.3/3fr                1            1.79                    8.47
+  p>=0.3/4fr                1            1.79                    8.47
+  p>=0.5/3fr                0            0.00                    5.35
+  p>=0.5/4fr                0            0.00                    5.35
+  p>=0.7/3fr                0            0.00                    5.35
+  p>=0.7/4fr                0            0.00                    5.35
+  With 0 false tracks the bound is 300 / frames per 100 frames: more frames, tighter bound.
+
+=== 2. Injection-recovery: 3000 streaks x 2 repeat(s), 5 per frame, 56 real frame pairs, front end v4, 6 worker(s) ===
+  repeat 1/2 (seed 7)
+    50/600 frames (0.3 min)
+    100/600 frames (0.4 min)
+    150/600 frames (0.6 min)
+    200/600 frames (0.7 min)
+    250/600 frames (0.9 min)
+    300/600 frames (1.0 min)
+    350/600 frames (1.1 min)
+    400/600 frames (1.2 min)
+    450/600 frames (1.4 min)
+    500/600 frames (1.5 min)
+    550/600 frames (1.7 min)
+    600/600 frames (1.9 min)
+  repeat 2/2 (seed 8)
+    50/600 frames (0.4 min)
+    100/600 frames (0.6 min)
+    150/600 frames (0.7 min)
+    200/600 frames (0.9 min)
+    250/600 frames (1.0 min)
+    300/600 frames (1.1 min)
+    350/600 frames (1.3 min)
+    400/600 frames (1.4 min)
+    450/600 frames (1.6 min)
+    500/600 frames (1.7 min)
+    550/600 frames (1.8 min)
+    600/600 frames (1.9 min)
+
+  all repeats: 6000 injected streaks.  Each cell: chance-corrected recall [95% CI]  (chance rate)
+  stage                          3-5                   5-7                  7-10                 10-20                 20-up   SNR50   SNR90
+  candidates   0.02 [0.00,0.04] (0.07) 0.08 [0.06,0.11] (0.05) 0.29 [0.25,0.32] (0.05) 0.82 [0.80,0.84] (0.07) 1.00 [0.99,1.00] (0.06)    10.0    14.9
+  p>=0.2       0.02 [0.01,0.03] (0.01) 0.05 [0.03,0.07] (0.02) 0.23 [0.20,0.26] (0.01) 0.76 [0.74,0.78] (0.03) 0.99 [0.99,1.00] (0.02)    10.7    16.6
+  p>=0.3       0.00 [0.00,0.01] (0.01) 0.02 [0.01,0.03] (0.01) 0.17 [0.14,0.20] (0.00) 0.68 [0.66,0.71] (0.01) 0.98 [0.98,0.99] (0.01)    11.8    18.6
+  p>=0.5      -0.00 [0.00,0.00] (0.00) 0.00 [0.00,0.02] (0.01) 0.07 [0.06,0.10] (0.00) 0.54 [0.52,0.57] (0.01) 0.95 [0.94,0.96] (0.00)    14.0    23.4
+  p>=0.7       0.00 [0.00,0.00] (0.00) 0.00 [0.00,0.01] (0.00) 0.03 [0.02,0.04] (0.00) 0.40 [0.38,0.43] (0.00) 0.87 [0.85,0.88] (0.00)    17.5    33.7
+  candidates: SNR50 = 10.0 (95% CI 9.8-10.2)
+  p>=0.7: SNR50 = 17.5 (95% CI 17.2-17.9)
+
+  consistency across repeats (SNR50 per repeat):
+    p>=0.2: 10.7, 10.8   (spread 0.06)
+
+  per day:
+
+  2026046: 4290 injected streaks.  Each cell: chance-corrected recall [95% CI]  (chance rate)
+  stage                          3-5                   5-7                  7-10                 10-20                 20-up   SNR50   SNR90
+  candidates   0.01 [0.00,0.03] (0.07) 0.07 [0.04,0.10] (0.05) 0.28 [0.24,0.32] (0.06) 0.81 [0.79,0.84] (0.08) 1.00 [0.99,1.00] (0.06)    10.1    15.0
+  p>=0.2       0.01 [0.00,0.02] (0.01) 0.03 [0.01,0.06] (0.03) 0.21 [0.17,0.24] (0.02) 0.73 [0.70,0.76] (0.03) 0.99 [0.99,1.00] (0.02)    11.1    17.4
+  p>=0.3       0.00 [0.00,0.01] (0.01) 0.01 [0.00,0.03] (0.02) 0.13 [0.10,0.16] (0.01) 0.63 [0.59,0.66] (0.01) 0.98 [0.97,0.99] (0.01)    12.6    19.9
+  p>=0.5      -0.00 [0.00,0.00] (0.00) 0.00 [0.00,0.01] (0.01) 0.05 [0.03,0.07] (0.00) 0.46 [0.43,0.49] (0.01) 0.94 [0.93,0.95] (0.00)    15.4    25.9
+  p>=0.7       0.00 [0.00,0.01] (0.00) 0.00 [0.00,0.01] (0.00) 0.02 [0.01,0.03] (0.00) 0.30 [0.27,0.33] (0.01) 0.83 [0.82,0.85] (0.00)    19.6    37.6
+  candidates: SNR50 = 10.1 (95% CI 9.8-10.3)
+  p>=0.7: SNR50 = 19.6 (95% CI 19.0-20.3)
+
+  2026270: 1710 injected streaks.  Each cell: chance-corrected recall [95% CI]  (chance rate)
+  stage                          3-5                   5-7                  7-10                 10-20                 20-up   SNR50   SNR90
+  candidates   0.05 [0.02,0.09] (0.05) 0.11 [0.06,0.16] (0.03) 0.31 [0.24,0.38] (0.03) 0.85 [0.81,0.88] (0.04) 0.99 [0.99,1.00] (0.05)     9.6    14.7
+  p>=0.2       0.05 [0.02,0.08] (0.02) 0.10 [0.06,0.15] (0.00) 0.29 [0.24,0.36] (0.01) 0.84 [0.80,0.87] (0.02) 1.00 [0.99,1.00] (0.02)     9.8    14.8
+  p>=0.3       0.00 [0.00,0.02] (0.01) 0.04 [0.02,0.08] (0.00) 0.28 [0.22,0.34] (0.00) 0.81 [0.77,0.84] (0.00) 1.00 [0.99,1.00] (0.01)    10.2    14.9
+  p>=0.5       0.00 [0.00,0.02] (0.00) 0.02 [0.01,0.05] (0.00) 0.14 [0.10,0.19] (0.00) 0.74 [0.70,0.78] (0.00) 0.99 [0.98,1.00] (0.00)    11.4    16.3
+  p>=0.7       0.00 [0.00,0.01] (0.00) 0.01 [0.00,0.03] (0.00) 0.06 [0.03,0.10] (0.00) 0.63 [0.58,0.67] (0.00) 0.95 [0.93,0.96] (0.00)    13.3    22.3
+  candidates: SNR50 = 9.6 (95% CI 9.2-10.0)
+  p>=0.7: SNR50 = 13.3 (95% CI 12.8-13.9)
+
+saved val_s0.json

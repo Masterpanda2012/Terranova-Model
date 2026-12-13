@@ -1,0 +1,8 @@
+.venv-1/
+.DS_Store
+*.zip
+real_data/
+__pycache__/
+*.pyc
+terranova_model/banks/
+terranova_model/data_cache/

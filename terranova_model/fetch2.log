@@ -1,0 +1,52 @@
+
+2026005: 183 cor files at CADC; taking the longest steady run: 25 frames of TOI4568.01 -> ../real_data/neossat/2026005/
+  20/25
+  downloaded 25, already had 0, failed 0, removed 0 unreadable
+  modes: 06 - ST_ACQUIRE: 25
+
+2026018: 160 cor files at CADC; taking the longest steady run: 31 frames of TOI4305.01 -> ../real_data/neossat/2026018/
+  20/31
+  downloaded 31, already had 0, failed 0, removed 0 unreadable
+  modes: 06 - ST_ACQUIRE: 31
+
+2026040: 267 cor files at CADC; taking the longest steady run: 40 frames of TOI7481.01 -> ../real_data/neossat/2026040/
+  20/40
+  40/40
+  downloaded 40, already had 0, failed 0, removed 0 unreadable
+  modes: 16 - FINE_POINT: 40
+
+2026073: 267 cor files at CADC; taking the longest steady run: 40 frames of TOI1471.01 -> ../real_data/neossat/2026073/
+  20/40
+  40/40
+  downloaded 40, already had 0, failed 0, removed 0 unreadable
+  modes: 06 - ST_ACQUIRE: 40
+
+2026080: 238 cor files at CADC; taking the longest steady run: 31 frames of TYC88304101 -> ../real_data/neossat/2026080/
+  20/31
+  downloaded 31, already had 0, failed 0, removed 0 unreadable
+  modes: 06 - ST_ACQUIRE: 31
+
+2026269: 243 cor files at CADC; taking the longest steady run: 40 frames of TOI625.01 -> ../real_data/neossat/2026269/
+  20/40
+  40/40
+  downloaded 40, already had 0, failed 0, removed 0 unreadable
+  modes: 06 - ST_ACQUIRE: 39, 07 - COARSE_BRAKE: 1
+
+2026286: 83 cor files at CADC; taking the longest steady run: 40 frames of TCrB -> ../real_data/neossat/2026286/
+  20/40
+  40/40
+  downloaded 40, already had 0, failed 0, removed 0 unreadable
+  modes: 06 - ST_ACQUIRE: 32, 08 - RATE_SLEW: 1, 10 - ST_REACQUIRE: 3, 11 - RATE_BRAKE: 1, 16 - FINE_POINT: 3
+
+2026021: 40 cor files at CADC; taking the longest steady run: 40 frames of C45Q441 -> ../real_data/neossat/2026021/
+  20/40
+  40/40
+  downloaded 40, already had 0, failed 0, removed 0 unreadable
+  modes: 16 - FINE_POINT: 40
+
+2026295: 165 cor files at CADC; taking the longest steady run: 39 frames of SWAN26Q -> ../real_data/neossat/2026295/
+  20/39
+  downloaded 39, already had 0, failed 0, removed 0 unreadable
+  modes: 03 - COARSE_SLEW: 1, 05 - COARSE_SETTL: 1, 06 - ST_ACQUIRE: 37
+
+next: python real_eval.py --dir <day folder> ...  or  python real_bank.py --dir ... --out banks/...

@@ -1,0 +1,44 @@
+8 raw frames from ../real_data/neossat/2026 (001 bottom twenty images)
+classifier: runs/run1/terranova_classifier.onnx;  front end: v3 box + line filters
+electrons: gain 1.1 e-/ADU, read noise 8.0 e-; median background 2257 e- per 23 s exposure
+
+=== Real-data false alarms (no debris injected; every alert needs a look) ===
+
+--- sequence 0: 2 frames, 06 - ST_ACQUIRE, 22:06:27-22:13:47 UTC, 1000x1000 px, slew 71.1"/s ---
+  frame                               slew"/s cands  p>=0.1  p>=0.3  p>=0.5  p>=0.9   notes
+  NEOS_SCI_2026001221347.fits.gz         97.9  1726      71      64      61      51   SLEWING: stars are streaks
+  tracker: only 1 difference frame(s), fewer than 3 needed to confirm a track; edge alerts at p>=0.3: 0
+
+--- sequence 1: 6 frames, 16 - FINE_POINT, 23:49:30-23:58:40 UTC, 1000x1000 px, slew 4.5"/s ---
+  frame                               slew"/s cands  p>=0.1  p>=0.3  p>=0.5  p>=0.9   notes
+  NEOS_SCI_2026001235120.fits.gz          4.0   324       4       4       1       1   
+  NEOS_SCI_2026001235310.fits.gz          5.5   251       5       5       5       4   
+  NEOS_SCI_2026001235500.fits.gz          5.5   239      45      43      39      31   59932 dropped px; 146 candidates on them ignored
+  NEOS_SCI_2026001235650.fits.gz          3.1   315      10       6       5       2   0 dropped px; 39 candidates on them ignored
+  NEOS_SCI_2026001235840.fits.gz          2.8   350       2       2       2       1   7550 dropped px; 0 candidates on them ignored
+  tracker (drift 0): p>=0/3fr: 22 tracks, 0 edge; p>=0/4fr: 1 tracks, 0 edge; p>=0.1/3fr: 0 tracks, 0 edge; p>=0.1/4fr: 0 tracks, 0 edge; p>=0.3/3fr: 0 tracks, 0 edge; p>=0.3/4fr: 0 tracks, 0 edge
+
+  images with candidates circled: real_png/
+
+=== Injection-recovery on real NEOSSat backgrounds: 300 synthetic streaks, 3 per frame, over 5 real frame pairs (SNR 3-60, 4-300 px) ===
+  this runs the front end once per trial; expect a few seconds each
+  10/100 trials
+  20/100 trials
+  30/100 trials
+  40/100 trials
+  50/100 trials
+  60/100 trials
+  70/100 trials
+  80/100 trials
+  90/100 trials
+  100/100 trials
+  per-frame recall by injected SNR:
+  stage               3-5     5-7    7-10   10-20   20-up
+  candidates         0.96    1.00    1.00    1.00    1.00
+  classifier p>=0.1   0.04    0.03    0.39    0.54    0.99
+  classifier p>=0.3   0.04    0.03    0.33    0.51    0.97
+  counts per bin: 3-5: 52, 5-7: 33, 7-10: 36, 10-20: 61, 20-up: 118
+  Compare with the 'per frame' rows of your synthetic --recall run.  A big drop here means the
+  front end or the CNN does not carry over from the simulator to real noise.
+
+saved real_neossat.json

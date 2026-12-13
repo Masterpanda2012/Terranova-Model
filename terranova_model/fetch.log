@@ -1,0 +1,71 @@
+
+2026009: 123 cor files at CADC; taking the longest steady run: 35 frames of 2025-A6 -> ../real_data/neossat/2026009/
+  20/35
+  downloaded 35, already had 0, failed 0, removed 0 unreadable
+  modes: 06 - ST_ACQUIRE: 35
+
+2026039: 311 cor files at CADC; taking the longest steady run: 40 frames of TOI7481.01 -> ../real_data/neossat/2026039/
+  20/40
+  40/40
+  downloaded 40, already had 0, failed 0, removed 0 unreadable
+  modes: 16 - FINE_POINT: 40
+
+2026059: 320 cor files at CADC; taking the longest steady run: 40 frames of TOI5783.01 -> ../real_data/neossat/2026059/
+  20/40
+  40/40
+  downloaded 40, already had 0, failed 0, removed 0 unreadable
+  modes: 06 - ST_ACQUIRE: 40
+
+2026074: 429 cor files at CADC; taking the longest steady run: 40 frames of TOI1471.01 -> ../real_data/neossat/2026074/
+  20/40
+  40/40
+  downloaded 40, already had 0, failed 0, removed 0 unreadable
+  modes: 06 - ST_ACQUIRE: 40
+
+2026102: 416 cor files at CADC; taking the longest steady run: 40 frames of TOI624.01 -> ../real_data/neossat/2026102/
+  20/40
+  40/40
+  downloaded 40, already had 0, failed 0, removed 0 unreadable
+  modes: 16 - FINE_POINT: 40
+
+2026223: 104 cor files at CADC; taking the longest steady run: 40 frames of TCrB -> ../real_data/neossat/2026223/
+  20/40
+  40/40
+  downloaded 40, already had 0, failed 0, removed 0 unreadable
+  modes: 02 - EKF_SETTLE: 2, 03 - COARSE_SLEW: 1, 05 - COARSE_SETTL: 12, 06 - ST_ACQUIRE: 25
+
+2026265: 216 cor files at CADC; taking the longest steady run: 27 frames of C46K1R1 -> ../real_data/neossat/2026265/
+  20/27
+  downloaded 27, already had 0, failed 0, removed 0 unreadable
+  modes: 16 - FINE_POINT: 27
+
+2026046: 362 cor files at CADC; taking the longest steady run: 40 frames of TOI7356.01 -> ../real_data/neossat/2026046/
+  20/40
+  40/40
+  downloaded 40, already had 0, failed 0, removed 0 unreadable
+  modes: 16 - FINE_POINT: 40
+
+2026270: 410 cor files at CADC; taking the longest steady run: 40 frames of TOI5140.01 -> ../real_data/neossat/2026270/
+  20/40
+  40/40
+  downloaded 40, already had 0, failed 0, removed 0 unreadable
+  modes: 06 - ST_ACQUIRE: 19, 07 - COARSE_BRAKE: 1, 12 - FINE_HOLD: 1, 13 - FINE_SLEW: 1, 16 - FINE_POINT: 18
+
+2026067: 341 cor files at CADC; taking the longest steady run: 40 frames of TOI1494.01 -> ../real_data/neossat/2026067/
+  20/40
+  40/40
+  downloaded 40, already had 0, failed 0, removed 0 unreadable
+  modes: 10 - ST_REACQUIRE: 3, 11 - RATE_BRAKE: 2, 12 - FINE_HOLD: 1, 13 - FINE_SLEW: 1, 14 - FINE_SETTLE: 1, 16 - FINE_POINT: 32
+
+2026248: 55 cor files at CADC; taking the longest steady run: 20 frames of 2001-FF90 -> ../real_data/neossat/2026248/
+  20/20
+  downloaded 20, already had 0, failed 0, removed 0 unreadable
+  modes: 06 - ST_ACQUIRE: 5, 07 - COARSE_BRAKE: 1, 16 - FINE_POINT: 14
+
+2026290: 160 cor files at CADC; taking the longest steady run: 40 frames of 2026-R2 -> ../real_data/neossat/2026290/
+  20/40
+  40/40
+  downloaded 40, already had 0, failed 0, removed 0 unreadable
+  modes: 02 - EKF_SETTLE: 3, 03 - COARSE_SLEW: 1, 05 - COARSE_SETTL: 6, 06 - ST_ACQUIRE: 30
+
+next: python real_eval.py --dir <day folder> ...  or  python real_bank.py --dir ... --out banks/...

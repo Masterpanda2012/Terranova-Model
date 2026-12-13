@@ -1,0 +1,53 @@
+front end v4 (line4-k_line4.25-mask_grow1-point_len3); classifier none; dark loo; border 8 px; 80 frames from 2 day(s)
+
+=== 1. False alarms on real frames (nothing injected) ===
+  2026046 seq 0: 40 frames, 16 - FINE_POINT, 14:48-15:40; dark: leave-one-out median of 39 frames
+    candidates/frame (median) 46
+    tracks: p>=0/3fr: 77; p>=0/4fr: 18
+  2026270 seq 0: 1 frames, 07 - COARSE_BRAKE, 21:52-21:52: SKIPPED (slewing: alerts inhibited by design)
+  2026270 seq 1: 19 frames, 06 - ST_ACQUIRE, 21:53-22:05: SKIPPED (slewing: alerts inhibited by design)
+  2026270 seq 2: 1 frames, 12 - FINE_HOLD, 22:06-22:06: SKIPPED (slewing: alerts inhibited by design)
+  2026270 seq 3: 1 frames, 13 - FINE_SLEW, 22:06-22:06: SKIPPED (slewing: alerts inhibited by design)
+  2026270 seq 4: 18 frames, 16 - FINE_POINT, 22:07-22:18; dark: leave-one-out median of 17 frames
+    candidates/frame (median) 65
+    tracks: p>=0/3fr: 26; p>=0/4fr: 6
+
+  total: 56 difference frames from 2 day(s)
+  setting        false tracks  per 100 frames  95% upper / 100 frames
+  p>=0/3fr                103          183.93                  216.65
+  p>=0/4fr                 24           42.86                   60.27
+  With 0 false tracks the bound is 300 / frames per 100 frames: more frames, tighter bound.
+
+=== 2. Injection-recovery: 3000 streaks x 1 repeat(s), 5 per frame, 56 real frame pairs, front end v4, 6 worker(s) ===
+  repeat 1/1 (seed 7)
+    50/600 frames (0.2 min)
+    100/600 frames (0.4 min)
+    150/600 frames (0.5 min)
+    200/600 frames (0.7 min)
+    250/600 frames (0.8 min)
+    300/600 frames (1.0 min)
+    350/600 frames (1.1 min)
+    400/600 frames (1.2 min)
+    450/600 frames (1.6 min)
+    500/600 frames (1.7 min)
+    550/600 frames (1.8 min)
+    600/600 frames (1.9 min)
+
+  all repeats: 3000 injected streaks.  Each cell: chance-corrected recall [95% CI]  (chance rate)
+  stage                          3-5                   5-7                  7-10                 10-20                 20-up   SNR50   SNR90
+  candidates   0.05 [0.02,0.09] (0.10) 0.16 [0.11,0.21] (0.09) 0.40 [0.35,0.46] (0.08) 0.90 [0.87,0.92] (0.11) 1.00 [0.99,1.00] (0.09)     8.7    13.5
+  candidates: SNR50 = 8.7 (95% CI 8.4-8.9)
+
+  per day:
+
+  2026046: 2145 injected streaks.  Each cell: chance-corrected recall [95% CI]  (chance rate)
+  stage                          3-5                   5-7                  7-10                 10-20                 20-up   SNR50   SNR90
+  candidates   0.04 [0.00,0.08] (0.10) 0.16 [0.10,0.22] (0.09) 0.38 [0.32,0.45] (0.08) 0.90 [0.87,0.93] (0.11) 1.00 [0.99,1.00] (0.10)     8.8    13.4
+  candidates: SNR50 = 8.8 (95% CI 8.4-9.2)
+
+  2026270: 855 injected streaks.  Each cell: chance-corrected recall [95% CI]  (chance rate)
+  stage                          3-5                   5-7                  7-10                 10-20                 20-up   SNR50   SNR90
+  candidates   0.11 [0.04,0.20] (0.11) 0.17 [0.09,0.27] (0.09) 0.46 [0.36,0.56] (0.08) 0.89 [0.84,0.93] (0.09) 1.00 [0.98,1.00] (0.07)     8.3    14.0
+  candidates: SNR50 = 8.3 (95% CI 7.7-8.9)
+
+saved sw_E.json

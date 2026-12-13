@@ -1,0 +1,113 @@
+{
+  "model": "TinyCNN v1",
+  "parameters": 23714,
+  "camera": "B 50mm f/1.4, 5.86um",
+  "input": "3x64x64: previous, current, difference (units of noise sigma, clip +-50)",
+  "output": "prob[:,1] = calibrated P(real object)",
+  "temperature": 0.31871670484542847,
+  "thresholds_from_val": {
+    "fpr_1pct": 0.7791451811790466,
+    "fpr_0.1pct": 0.9467728137969971
+  },
+  "test_set": {
+    "auc": 0.9358057432229729,
+    "ece": 0.06845438489317893,
+    "recall_by_snr": {
+      "fpr_1pct": {
+        "threshold": 0.7791451811790466,
+        "false_positive_rate": 0.014970059880239521,
+        "snr_3-5": [
+          0.0,
+          6
+        ],
+        "snr_5-7": [
+          0.0,
+          14
+        ],
+        "snr_7-10": [
+          0.02,
+          50
+        ],
+        "snr_10-20": [
+          0.1443850267379679,
+          187
+        ],
+        "snr_20-up": [
+          0.601889338731444,
+          741
+        ]
+      },
+      "fpr_0.1pct": {
+        "threshold": 0.9467728137969971,
+        "false_positive_rate": 0.00499001996007984,
+        "snr_3-5": [
+          0.0,
+          6
+        ],
+        "snr_5-7": [
+          0.0,
+          14
+        ],
+        "snr_7-10": [
+          0.0,
+          50
+        ],
+        "snr_10-20": [
+          0.0,
+          187
+        ],
+        "snr_20-up": [
+          0.28609986504723345,
+          741
+        ]
+      }
+    },
+    "ece_before_temperature": 0.21171329355984927
+  },
+  "candidate_stage_recall": {
+    "snr_3-5": [
+      0.04918032884597778,
+      122
+    ],
+    "snr_5-7": [
+      0.20000000298023224,
+      70
+    ],
+    "snr_7-10": [
+      0.516853928565979,
+      89
+    ],
+    "snr_10-20": [
+      0.8128654956817627,
+      171
+    ],
+    "snr_20-up": [
+      0.9929078221321106,
+      423
+    ]
+  },
+  "training": {
+    "name": "smoke",
+    "camera": "B 50mm f/1.4, 5.86um",
+    "steps": 300,
+    "batch": 256,
+    "lr": 0.001,
+    "workers": 6,
+    "val": 1000,
+    "test": 2000,
+    "eval_every": 500,
+    "device": "auto",
+    "seed": 0
+  },
+  "history": [
+    {
+      "step": 300,
+      "loss": 0.03469336321949959,
+      "val_auc": 0.927714843437495,
+      "val_recall_at_1pct_fpr": 0.5341365461847389
+    }
+  ],
+  "onnx_max_abs_diff_vs_torch": 1.1920928955078125e-07,
+  "torch": "2.15.0",
+  "note": "Synthetic data only. Real-sky test results are required before any claim."
+}

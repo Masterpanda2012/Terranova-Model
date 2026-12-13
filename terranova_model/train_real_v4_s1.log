@@ -1,0 +1,31 @@
+device mps, 6 data workers, torch 2.15.0, macOS-26.6.2-arm64-arm-64bit-Mach-O
+front end v4 (line4); training data: 50% real crops from banks/train, rest simulated
+Fixed validation and test sets (built once, then cached):
+initialised from runs/run1/model.pt
+model: TinyCNN, 23,714 parameters
+/Users/nikhilavin/Desktop/Conrad Challenge/terranova_model/train.py:312: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(cal, dummy, onnx_path, dynamo=False, **kw)
+  step   500/3000  loss 0.0479  real val AUC 0.8941  recall@1%FPR 0.287  (synthetic val AUC 0.9749; 120.0 min)
+  step  1000/3000  loss 0.0385  real val AUC 0.9030  recall@1%FPR 0.335  (synthetic val AUC 0.9754; 179.2 min)
+  step  1500/3000  loss 0.0366  real val AUC 0.9076  recall@1%FPR 0.361  (synthetic val AUC 0.9751; 214.2 min)
+  step  2000/3000  loss 0.0364  real val AUC 0.9089  recall@1%FPR 0.363  (synthetic val AUC 0.9758; 308.5 min)
+  step  2500/3000  loss 0.0350  real val AUC 0.9088  recall@1%FPR 0.364  (synthetic val AUC 0.9759; 391.4 min)
+  step  3000/3000  loss 0.0356  real val AUC 0.9093  recall@1%FPR 0.371  (synthetic val AUC 0.9760; 415.2 min)
+
+Temperature 0.403 (fitted on real val); synthetic test ECE before temperature 0.193
+
+Synthetic test: AUC 0.9731; ECE 0.055
+  recall at fpr_1pct (FPR 0.0092):  3-5: 0.00  5-7: 0.03  7-10: 0.07  10-20: 0.41  20-up: 0.70
+  recall at fpr_0.1pct (FPR 0.0002):  3-5: 0.00  5-7: 0.00  7-10: 0.00  10-20: 0.00  20-up: 0.07
+  recall at p_0.3 (FPR 0.1599):  3-5: 0.46  5-7: 0.77  7-10: 0.89  10-20: 0.94  20-up: 0.99
+  recall at p_0.5 (FPR 0.0677):  3-5: 0.24  5-7: 0.56  7-10: 0.77  10-20: 0.86  20-up: 0.97
+  candidate stage recall (before the classifier): 3-5: 0.08  5-7: 0.25  7-10: 0.60  10-20: 0.87  20-up: 1.00
+
+REAL test (held-out days): AUC 0.6891; ECE 0.252
+  recall at fpr_1pct (FPR 0.0527):  3-5: 0.00  5-7: 0.00  7-10: 0.00  10-20: 0.03  20-up: 0.22
+  recall at fpr_0.1pct (FPR 0.0120):  3-5: 0.00  5-7: 0.00  7-10: 0.00  10-20: 0.00  20-up: 0.01
+  recall at p_0.3 (FPR 0.1667):  3-5: 0.06  5-7: 0.07  7-10: 0.12  10-20: 0.27  20-up: 0.60
+  recall at p_0.5 (FPR 0.1193):  3-5: 0.02  5-7: 0.04  7-10: 0.07  10-20: 0.15  20-up: 0.51
+  candidate stage recall (before the classifier): 3-5: 0.17  5-7: 0.24  7-10: 0.28  10-20: 0.76  20-up: 0.97
+ONNX vs PyTorch max difference: 1.7881393432617188e-07
+Saved to runs/real_v4_s1/

@@ -1,0 +1,40 @@
+== A
+front end v4 (line4); classifier none; dark loo; border 8 px; 80 frames from 2 day(s)
+  stage                          3-5                   5-7                  7-10                 10-20                 20-up   SNR50   SNR90
+  candidates   0.03 [0.01,0.06] (0.07) 0.08 [0.05,0.13] (0.04) 0.29 [0.24,0.34] (0.04) 0.82 [0.79,0.85] (0.08) 1.00 [0.99,1.00] (0.06)     9.9    14.9
+    tracks: p>=0/3fr: 55; p>=0/4fr: 9
+    tracks: p>=0/3fr: 7; p>=0/4fr: 2
+  p>=0/3fr                 62          110.71                  136.78
+  p>=0/4fr                 11           19.64                   32.51
+== B
+front end v4 (line4-k_line4.25); classifier none; dark loo; border 8 px; 80 frames from 2 day(s)
+  stage                          3-5                   5-7                  7-10                 10-20                 20-up   SNR50   SNR90
+  candidates   0.06 [0.02,0.09] (0.10) 0.16 [0.11,0.21] (0.09) 0.40 [0.35,0.45] (0.08) 0.91 [0.89,0.93] (0.11) 1.00 [0.99,1.00] (0.08)     8.7    13.2
+    tracks: p>=0/3fr: 73; p>=0/4fr: 14
+    tracks: p>=0/3fr: 27; p>=0/4fr: 7
+  p>=0/3fr                100          178.57                  210.86
+  p>=0/4fr                 21           37.50                   54.00
+== C
+front end v4 (line4-k_line4); classifier none; dark loo; border 8 px; 80 frames from 2 day(s)
+  stage                          3-5                   5-7                  7-10                 10-20                 20-up   SNR50   SNR90
+  candidates   0.07 [0.03,0.11] (0.12) 0.18 [0.13,0.24] (0.12) 0.46 [0.40,0.52] (0.09) 0.92 [0.90,0.94] (0.12) 1.00 [0.99,1.00] (0.11)     8.3    13.0
+    tracks: p>=0/3fr: 101; p>=0/4fr: 22
+    tracks: p>=0/3fr: 27; p>=0/4fr: 7
+  p>=0/3fr                128          228.57                  264.70
+  p>=0/4fr                 29           51.79                   70.61
+== D
+front end v4 (line4-mask_grow1-point_len3); classifier none; dark loo; border 8 px; 80 frames from 2 day(s)
+  stage                          3-5                   5-7                  7-10                 10-20                 20-up   SNR50   SNR90
+  candidates   0.02 [0.00,0.06] (0.08) 0.08 [0.05,0.12] (0.05) 0.29 [0.24,0.34] (0.04) 0.82 [0.78,0.85] (0.08) 1.00 [0.99,1.00] (0.05)    10.0    15.0
+    tracks: p>=0/3fr: 54; p>=0/4fr: 9
+    tracks: p>=0/3fr: 3; p>=0/4fr: 1
+  p>=0/3fr                 57          101.79                  126.91
+  p>=0/4fr                 10           17.86                   30.29
+== E
+front end v4 (line4-k_line4.25-mask_grow1-point_len3); classifier none; dark loo; border 8 px; 80 frames from 2 day(s)
+  stage                          3-5                   5-7                  7-10                 10-20                 20-up   SNR50   SNR90
+  candidates   0.05 [0.02,0.09] (0.10) 0.16 [0.11,0.21] (0.09) 0.40 [0.35,0.46] (0.08) 0.90 [0.87,0.92] (0.11) 1.00 [0.99,1.00] (0.09)     8.7    13.5
+    tracks: p>=0/3fr: 77; p>=0/4fr: 18
+    tracks: p>=0/3fr: 26; p>=0/4fr: 6
+  p>=0/3fr                103          183.93                  216.65
+  p>=0/4fr                 24           42.86                   60.27

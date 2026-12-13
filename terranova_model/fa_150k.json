@@ -1,0 +1,71 @@
+{
+ "camera": "B 50mm f/1.4, 5.86um",
+ "onnx": "runs/run1/terranova_classifier.onnx",
+ "false_alarm": {
+  "frames": 150000,
+  "minutes": 250.2231002966563,
+  "cands_per_frame_mean": 53.17910666666667,
+  "table": [
+   {
+    "p_min": 0.0,
+    "n_confirm": 3,
+    "cands_per_frame": 53.17910666666667,
+    "seeds_per_frame": 0.5239466666666667,
+    "false_tracks": 636,
+    "per_orbit": 205.428,
+    "upper95_per_orbit": 219.34119960199166,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.0,
+    "n_confirm": 4,
+    "cands_per_frame": 53.17910666666667,
+    "seeds_per_frame": 0.5239466666666667,
+    "false_tracks": 3,
+    "per_orbit": 0.9690000000000001,
+    "upper95_per_orbit": 2.504431058522271,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.1,
+    "n_confirm": 3,
+    "cands_per_frame": 10.259593333333333,
+    "seeds_per_frame": 0.047286666666666664,
+    "false_tracks": 11,
+    "per_orbit": 3.553,
+    "upper95_per_orbit": 5.881027103041879,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.1,
+    "n_confirm": 4,
+    "cands_per_frame": 10.259593333333333,
+    "seeds_per_frame": 0.047286666666666664,
+    "false_tracks": 0,
+    "per_orbit": 0.0,
+    "upper95_per_orbit": 0.9676215243579388,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.3,
+    "n_confirm": 3,
+    "cands_per_frame": 1.8226266666666666,
+    "seeds_per_frame": 0.0019066666666666668,
+    "false_tracks": 0,
+    "per_orbit": 0.0,
+    "upper95_per_orbit": 0.9676215243579388,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.3,
+    "n_confirm": 4,
+    "cands_per_frame": 1.8226266666666666,
+    "seeds_per_frame": 0.0019066666666666668,
+    "false_tracks": 0,
+    "per_orbit": 0.0,
+    "upper95_per_orbit": 0.9676215243579388,
+    "edge_alerts": 0
+   }
+  ]
+ }
+}

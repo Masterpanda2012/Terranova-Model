@@ -1,0 +1,13 @@
+{
+ "versions": [
+  {
+   "id": "v000",
+   "weights": "/Users/nikhilavin/Desktop/Conrad Challenge/terranova_model/runs/run1/model.pt",
+   "T": 0.3973644971847534,
+   "time": "2026-11-15T00:03:25",
+   "note": "starting model (runs/run1)",
+   "report": null
+  }
+ ],
+ "active": "v000"
+}

@@ -1,0 +1,35 @@
+front end v4 (line4); classifier none; dark loo; border 8 px; 15 frames from 1 day(s)
+
+=== 1. False alarms on real frames (nothing injected) ===
+  2026 seq 0: 8 frames, 16 - FINE_POINT, 00:21-00:34; dark: leave-one-out median of 7 frames
+    candidates/frame (median) 388
+    tracks: p>=0/3fr: 85; p>=0/4fr: 17
+  2026 seq 1: 1 frames, 06 - ST_ACQUIRE, 01:20-01:20: SKIPPED (slewing: alerts inhibited by design)
+  2026 seq 2: 2 frames, 06 - ST_ACQUIRE, 22:06-22:13: SKIPPED (slewing: alerts inhibited by design)
+  2026 seq 3: 4 frames, 16 - FINE_POINT, 23:49-23:56; dark: leave-one-out median of 3 frames
+    candidates/frame (median) 446
+    tracks: p>=0/3fr: 8; p>=0/4fr: 0
+
+  total: 10 difference frames from 1 day(s)
+  setting        false tracks  per 100 frames  95% upper / 100 frames
+  p>=0/3fr                 93          930.00                 1104.95
+  p>=0/4fr                 17          170.00                  254.99
+  With 0 false tracks the bound is 300 / frames per 100 frames: more frames, tighter bound.
+
+=== 2. Injection-recovery: 2000 streaks x 1 repeat(s), 5 per frame, 10 real frame pairs, front end v4, 6 worker(s) ===
+  repeat 1/1 (seed 7)
+    50/400 frames (0.2 min)
+    100/400 frames (0.3 min)
+    150/400 frames (0.4 min)
+    200/400 frames (0.5 min)
+    250/400 frames (0.6 min)
+    300/400 frames (0.6 min)
+    350/400 frames (0.7 min)
+    400/400 frames (0.8 min)
+
+  all repeats: 2000 injected streaks.  Each cell: chance-corrected recall [95% CI]  (chance rate)
+  stage                          3-5                   5-7                  7-10                 10-20                 20-up   SNR50   SNR90
+  candidates   0.04 [0.00,0.08] (0.12) 0.05 [0.00,0.12] (0.17) 0.20 [0.13,0.27] (0.14) 0.54 [0.48,0.59] (0.16) 0.91 [0.88,0.93] (0.16)    13.7    29.5
+  candidates: SNR50 = 13.7 (95% CI 12.9-14.5)
+
+saved eval_v4_classical.json

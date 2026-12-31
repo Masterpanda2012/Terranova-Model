@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/nikhilavin/Desktop/Conrad Challenge/terranova_tracking.py", line 52, in <module>
-    import terranova_reality_checks as rc
-ModuleNotFoundError: No module named 'terranova_reality_checks'
-Traceback (most recent call last):
-  File "/Users/nikhilavin/Desktop/Conrad Challenge/terranova_tracking.py", line 52, in <module>
-    import terranova_reality_checks as rc
-ModuleNotFoundError: No module named 'terranova_reality_checks'

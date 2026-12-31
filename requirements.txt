@@ -1,0 +1,14 @@
+torch>=2.2
+numpy>=1.26
+scipy>=1.11
+onnx>=1.15
+onnxruntime>=1.17
+matplotlib>=3.8
+astropy>=6.0
+skyfield>=1.48
+pillow>=10.0
+sgp4
+requests
+astroquery
+flask
+pillow-heif

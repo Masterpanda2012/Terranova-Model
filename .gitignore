@@ -1,8 +1,22 @@
-.venv-1/
-.DS_Store
-*.zip
-real_data/
+.venv*/
 __pycache__/
 *.pyc
-terranova_model/banks/
-terranova_model/data_cache/
+.DS_Store
+.env*
+*.log
+# large data that the scripts download or rebuild
+banks/
+data_cache/
+hardneg/
+real_data/
+*.npy
+*.npz
+*.fits
+*.fits.gz
+# orbit data and results made from it
+tle/
+*.tle
+*.3le
+satlabels*/
+# review desk: uploaded photos and answers
+studio_*/

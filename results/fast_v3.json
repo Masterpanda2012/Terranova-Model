@@ -1,0 +1,48 @@
+{
+ "camera": "B 50mm f/1.4, 5.86um",
+ "onnx": "runs/run1/terranova_classifier.onnx",
+ "detector": "line",
+ "detector_version": "line3",
+ "cosmic_per_frame": 2.0,
+ "fast": {
+  "edge_snr": 15.0,
+  "edge_p": 0.99,
+  "rows": [
+   {
+    "bin": "5-10",
+    "n": 48,
+    "cand": 0.4791666666666667,
+    "frac_len": 0.0,
+    "edge": 0.0
+   },
+   {
+    "bin": "10-20",
+    "n": 49,
+    "cand": 0.6938775510204082,
+    "frac_len": 0.002389487091277598,
+    "edge": 0.0
+   },
+   {
+    "bin": "20-50",
+    "n": 76,
+    "cand": 0.8552631578947368,
+    "frac_len": 0.0059704386103181,
+    "edge": 0.0
+   },
+   {
+    "bin": "50-100",
+    "n": 64,
+    "cand": 1.0,
+    "frac_len": 0.021605288750857078,
+    "edge": 0.234375
+   },
+   {
+    "bin": "100-up",
+    "n": 63,
+    "cand": 1.0,
+    "frac_len": 0.7959444762224351,
+    "edge": 0.6349206349206349
+   }
+  ]
+ }
+}

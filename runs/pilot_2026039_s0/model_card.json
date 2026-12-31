@@ -1,0 +1,213 @@
+{
+  "model": "TinyCNN v1",
+  "parameters": 23714,
+  "camera": "B 50mm f/1.4, 5.86um",
+  "input": "3x64x64: previous, current, difference (units of noise sigma, clip +-50)",
+  "output": "prob[:,1] = calibrated P(real object)",
+  "temperature": 0.3512930009892056,
+  "calibrated_on": "real val",
+  "thresholds_from_val": {
+    "fpr_1pct": 0.7081384658813477,
+    "fpr_0.1pct": 0.9926943778991699,
+    "p_0.3": 0.3,
+    "p_0.5": 0.5
+  },
+  "test_set": {
+    "auc": 0.953187675796919,
+    "ece": 0.07825900455191731,
+    "recall_by_snr": {
+      "fpr_1pct": {
+        "threshold": 0.7081384658813477,
+        "false_positive_rate": 0.03298350824587706,
+        "snr_3-5": [
+          0.1044776119402985,
+          67
+        ],
+        "snr_5-7": [
+          0.25842696629213485,
+          89
+        ],
+        "snr_7-10": [
+          0.3870967741935484,
+          248
+        ],
+        "snr_10-20": [
+          0.6759156492785794,
+          901
+        ],
+        "snr_20-up": [
+          0.8926847382101746,
+          2693
+        ]
+      },
+      "fpr_0.1pct": {
+        "threshold": 0.9926943778991699,
+        "false_positive_rate": 0.0017491254372813594,
+        "snr_3-5": [
+          0.0,
+          67
+        ],
+        "snr_5-7": [
+          0.0,
+          89
+        ],
+        "snr_7-10": [
+          0.004032258064516129,
+          248
+        ],
+        "snr_10-20": [
+          0.03218645948945616,
+          901
+        ],
+        "snr_20-up": [
+          0.21574452283698478,
+          2693
+        ]
+      },
+      "p_0.3": {
+        "threshold": 0.3,
+        "false_positive_rate": 0.28235882058970513,
+        "snr_3-5": [
+          0.5074626865671642,
+          67
+        ],
+        "snr_5-7": [
+          0.7865168539325843,
+          89
+        ],
+        "snr_7-10": [
+          0.8387096774193549,
+          248
+        ],
+        "snr_10-20": [
+          0.9389567147613762,
+          901
+        ],
+        "snr_20-up": [
+          0.9884886743408837,
+          2693
+        ]
+      },
+      "p_0.5": {
+        "threshold": 0.5,
+        "false_positive_rate": 0.08395802098950525,
+        "snr_3-5": [
+          0.1791044776119403,
+          67
+        ],
+        "snr_5-7": [
+          0.5168539325842697,
+          89
+        ],
+        "snr_7-10": [
+          0.6612903225806451,
+          248
+        ],
+        "snr_10-20": [
+          0.8290788013318535,
+          901
+        ],
+        "snr_20-up": [
+          0.9650946899368734,
+          2693
+        ]
+      }
+    },
+    "ece_before_temperature": 0.23271856783702968
+  },
+  "candidate_stage_recall": {
+    "snr_3-5": [
+      0.14133332669734955,
+      375
+    ],
+    "snr_5-7": [
+      0.3472803235054016,
+      239
+    ],
+    "snr_7-10": [
+      0.6931034326553345,
+      290
+    ],
+    "snr_10-20": [
+      0.9351145029067993,
+      524
+    ],
+    "snr_20-up": [
+      0.998524010181427,
+      1355
+    ]
+  },
+  "real_test_set": null,
+  "real_candidate_stage_recall": null,
+  "candidate_detector": "line5",
+  "training": {
+    "name": "pilot_2026039_s0",
+    "camera": "B 50mm f/1.4, 5.86um",
+    "steps": 3000,
+    "batch": 256,
+    "lr": 0.0003,
+    "workers": 6,
+    "val": 4000,
+    "test": 8000,
+    "eval_every": 500,
+    "device": "auto",
+    "seed": 0,
+    "front_end": "v5",
+    "init": "runs/run1/model.pt",
+    "real_bank": "lodo/banks/lodo_2026039_train",
+    "real_frac": 0.5,
+    "real_val": "lodo/banks/lodo_2026039_val_2026040",
+    "real_test": null,
+    "real_n": 3000,
+    "hard_neg": null,
+    "hard_frac": 0.1
+  },
+  "hard_negatives": null,
+  "history": [
+    {
+      "step": 500,
+      "loss": 0.08068943932652474,
+      "select_auc": 0.8009897777777778,
+      "select_recall_at_1pct_fpr": 0.44533333333333336,
+      "synthetic_val_auc": 0.9542127042127042
+    },
+    {
+      "step": 1000,
+      "loss": 0.060027644120156765,
+      "select_auc": 0.8198622222222223,
+      "select_recall_at_1pct_fpr": 0.458,
+      "synthetic_val_auc": 0.9525612025612026
+    },
+    {
+      "step": 1500,
+      "loss": 0.05810471174120903,
+      "select_auc": 0.8386324444444444,
+      "select_recall_at_1pct_fpr": 0.4226666666666667,
+      "synthetic_val_auc": 0.9569169569169569
+    },
+    {
+      "step": 2000,
+      "loss": 0.05704464172571898,
+      "select_auc": 0.8426968888888889,
+      "select_recall_at_1pct_fpr": 0.468,
+      "synthetic_val_auc": 0.9559344559344559
+    },
+    {
+      "step": 2500,
+      "loss": 0.05680767161399126,
+      "select_auc": 0.8455848888888889,
+      "select_recall_at_1pct_fpr": 0.4693333333333333,
+      "synthetic_val_auc": 0.9560492060492061
+    },
+    {
+      "step": 3000,
+      "loss": 0.056206941440701486,
+      "select_auc": 0.844032,
+      "select_recall_at_1pct_fpr": 0.472,
+      "synthetic_val_auc": 0.9557824557824558
+    }
+  ],
+  "onnx_max_abs_diff_vs_torch": 3.8743019104003906e-07,
+  "torch": "2.15.0",
+  "note": "Real test = held-out NEOSSat days with injected streaks; still not real debris."
+}

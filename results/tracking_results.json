@@ -1,0 +1,131 @@
+{
+ "camera": "B 50mm f/1.4, 5.86um",
+ "onnx": "runs/run1/terranova_classifier.onnx",
+ "false_alarm": {
+  "frames": 48000,
+  "minutes": 66.78696021636327,
+  "cands_per_frame_mean": 52.875166666666665,
+  "table": [
+   {
+    "p_min": 0.0,
+    "n_confirm": 3,
+    "cands_per_frame": 52.875166666666665,
+    "seeds_per_frame": 0.5242083333333334,
+    "false_tracks": 207,
+    "per_orbit": 208.940625,
+    "upper95_per_orbit": 234.4547808853635,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.0,
+    "n_confirm": 4,
+    "cands_per_frame": 52.875166666666665,
+    "seeds_per_frame": 0.5242083333333334,
+    "false_tracks": 1,
+    "per_orbit": 1.009375,
+    "upper95_per_orbit": 4.788338248250489,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.1,
+    "n_confirm": 3,
+    "cands_per_frame": 10.267375,
+    "seeds_per_frame": 0.04852083333333333,
+    "false_tracks": 4,
+    "per_orbit": 4.0375,
+    "upper95_per_orbit": 9.2393332675123,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.1,
+    "n_confirm": 4,
+    "cands_per_frame": 10.267375,
+    "seeds_per_frame": 0.04852083333333333,
+    "false_tracks": 0,
+    "per_orbit": 0.0,
+    "upper95_per_orbit": 3.0238172636185583,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.3,
+    "n_confirm": 3,
+    "cands_per_frame": 1.8287916666666666,
+    "seeds_per_frame": 0.0017083333333333334,
+    "false_tracks": 0,
+    "per_orbit": 0.0,
+    "upper95_per_orbit": 3.0238172636185583,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.3,
+    "n_confirm": 4,
+    "cands_per_frame": 1.8287916666666666,
+    "seeds_per_frame": 0.0017083333333333334,
+    "false_tracks": 0,
+    "per_orbit": 0.0,
+    "upper95_per_orbit": 3.0238172636185583,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.5,
+    "n_confirm": 3,
+    "cands_per_frame": 0.41122916666666665,
+    "seeds_per_frame": 0.00010416666666666667,
+    "false_tracks": 0,
+    "per_orbit": 0.0,
+    "upper95_per_orbit": 3.0238172636185583,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.5,
+    "n_confirm": 4,
+    "cands_per_frame": 0.41122916666666665,
+    "seeds_per_frame": 0.00010416666666666667,
+    "false_tracks": 0,
+    "per_orbit": 0.0,
+    "upper95_per_orbit": 3.0238172636185583,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.7,
+    "n_confirm": 3,
+    "cands_per_frame": 0.07364583333333333,
+    "seeds_per_frame": 0.0,
+    "false_tracks": 0,
+    "per_orbit": 0.0,
+    "upper95_per_orbit": 3.0238172636185583,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.7,
+    "n_confirm": 4,
+    "cands_per_frame": 0.07364583333333333,
+    "seeds_per_frame": 0.0,
+    "false_tracks": 0,
+    "per_orbit": 0.0,
+    "upper95_per_orbit": 3.0238172636185583,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.9,
+    "n_confirm": 3,
+    "cands_per_frame": 0.004666666666666667,
+    "seeds_per_frame": 0.0,
+    "false_tracks": 0,
+    "per_orbit": 0.0,
+    "upper95_per_orbit": 3.0238172636185583,
+    "edge_alerts": 0
+   },
+   {
+    "p_min": 0.9,
+    "n_confirm": 4,
+    "cands_per_frame": 0.004666666666666667,
+    "seeds_per_frame": 0.0,
+    "false_tracks": 0,
+    "per_orbit": 0.0,
+    "upper95_per_orbit": 3.0238172636185583,
+    "edge_alerts": 0
+   }
+  ]
+ }
+}

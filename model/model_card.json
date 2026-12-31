@@ -1,0 +1,17 @@
+{
+  "model": "ensemble of TinyCNN",
+  "members": [
+    "runs/real_v5_s0",
+    "runs/real_v5_s1",
+    "runs/real_v5_s2"
+  ],
+  "member_temperatures": [
+    0.38441354036331177,
+    0.40483590960502625,
+    0.3946422338485718
+  ],
+  "ensemble_temperature": 0.997138500213623,
+  "calibrated_on": "data_cache/realval_val_3000_seed3003_line5.npz",
+  "temperature": 1.0,
+  "onnx_max_abs_diff_vs_torch": 1.1920928955078125e-07
+}

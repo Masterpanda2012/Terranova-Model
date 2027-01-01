@@ -2,489 +2,400 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Terranova · Review desk</title>
+<title>Terranova Studio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1015'/%3E%3Cpath d='M6 25 14 7l4 7' stroke='%23e9ebef' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='9' r='2.6' fill='%235eead4'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#0a0c10; --side:#0e1015; --panel:#111419; --raised:#171a21; --raised2:#1d2129; --line:#242831; --line2:#2e333e;
-  --text:#e9ebef; --dim:#8b919d; --faint:#5d636e; --accent:#5eead4; --accent-ink:#06261f; --accent-soft:rgba(94,234,212,.14);
-  --amber:#f5b742; --amber-soft:rgba(245,183,66,.14); --red:#f87171; --red-soft:rgba(248,113,113,.13); --green:#34d399;
-  --magenta:#f472b6; --viewer:#05060a; --shadow:0 10px 30px rgba(0,0,0,.45);
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; --r:10px;
+  --bg:#0b0d11; --panel:#111419; --raised:#191d24; --line:#262b34; --line2:#363c48;
+  --text:#eceef2; --dim:#a0a7b4; --accent:#5eead4; --accent-ink:#06261f; --accent-soft:rgba(94,234,212,.13);
+  --amber:#f5b742; --amber-soft:rgba(245,183,66,.13); --red:#f98080; --red-soft:rgba(248,113,113,.13);
+  --viewer:#05060a; --shadow:0 12px 32px rgba(0,0,0,.45); --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; --r:10px;
 }
 body.light{
-  --bg:#f3f4f7; --side:#fafbfc; --panel:#ffffff; --raised:#f4f5f8; --raised2:#eceef2; --line:#e3e5ea; --line2:#d6d9e0;
-  --text:#14171c; --dim:#5f6672; --faint:#9aa0aa; --accent:#0f9f8a; --accent-ink:#ffffff; --accent-soft:rgba(15,159,138,.11);
-  --amber:#b7791f; --amber-soft:rgba(183,121,31,.12); --red:#d64545; --red-soft:rgba(214,69,69,.1); --green:#1f9d63;
-  --viewer:#0b0d12; --shadow:0 10px 30px rgba(20,23,28,.15);
+  --bg:#f3f4f7; --panel:#fff; --raised:#f1f3f6; --line:#e1e4ea; --line2:#c9ced8; --text:#14171c; --dim:#596170;
+  --accent:#0b7f6e; --accent-ink:#fff; --accent-soft:rgba(11,127,110,.1); --amber:#96600d; --amber-soft:rgba(183,121,31,.13);
+  --red:#c23a3a; --red-soft:rgba(214,69,69,.1); --shadow:0 12px 32px rgba(20,23,28,.16);
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
-svg{display:block}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .hidden{display:none!important}
-kbd{font-family:var(--mono);font-size:11px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;border:1px solid var(--line2);border-radius:5px;color:var(--dim)}
-
-/* ---------- layout */
-.app{display:grid;grid-template-columns:288px minmax(0,1fr) 340px;grid-template-rows:64px minmax(0,1fr);height:100vh;transition:grid-template-columns .2s}
-.app.noside{grid-template-columns:0 minmax(0,1fr) 340px}
-.side{grid-row:1/3;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.top{grid-column:2/4;display:flex;align-items:center;gap:10px;padding:0 18px 0 16px;border-bottom:1px solid var(--line);background:var(--panel)}
-.center{display:flex;flex-direction:column;min-width:0;min-height:0;padding:16px 18px 10px;gap:12px;overflow:hidden}
-.review{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-
-/* ---------- sidebar */
-.brand{display:flex;align-items:center;gap:10px;padding:20px 22px 18px;font-weight:650;font-size:19px;letter-spacing:-.2px}
-.brand svg{width:28px;height:28px}
-.dataset{margin:0 16px 18px;position:relative}
-.dataset select{appearance:none;width:100%;background:var(--raised);border:1px solid var(--line2);border-radius:var(--r);padding:11px 36px 11px 44px;font-weight:600;cursor:pointer}
-.dataset .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
-.dataset .chev{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
-.qhead{display:flex;align-items:center;gap:8px;padding:6px 22px 10px;color:var(--dim)}
-.qhead .count{font-family:var(--mono);font-size:12px;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--text)}
-.qhead .sp{flex:1}
-.iconbtn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--dim)}
-.iconbtn:hover{background:var(--raised);color:var(--text)}
-.iconbtn.on{color:var(--accent)}
-.queue{flex:1;overflow-y:auto;padding:0 10px 10px}
-.obs{display:grid;grid-template-columns:52px 1fr 22px;gap:12px;align-items:center;padding:10px 10px;border-radius:12px;cursor:pointer;border:1px solid transparent;margin-bottom:2px}
-.obs:hover{background:var(--raised)}
-.obs.sel{background:var(--raised);border-color:var(--line2)}
-.obs .th{width:52px;height:42px;border-radius:7px;background:#000 center/cover no-repeat;border:1px solid var(--line)}
-.obs .nm{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.obs .sub{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.obs .sub.flag{color:var(--amber)}
-.st{width:18px;height:18px;border-radius:50%;border:1.6px solid var(--faint);position:relative}
-.st.partial{border-color:var(--accent);background:conic-gradient(var(--accent) 0 50%,transparent 50% 100%)}
-.st.done{border-color:var(--accent);background:var(--accent)}
-.st.done::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.obs.sel .st:not(.partial):not(.done){border-color:var(--text);border-width:5px}
-.sidefoot{border-top:1px solid var(--line);padding:10px 10px 14px}
-.sidelink{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:10px;font-weight:550}
-.sidelink:hover{background:var(--raised)}
-.sidelink .sp{flex:1}
-.empty{color:var(--dim);font-size:13px;padding:16px 14px;line-height:1.5}
-
-/* ---------- top bar */
-.crumb{display:flex;align-items:center;gap:10px;font-size:16px;min-width:0}
-.crumb .a{color:var(--dim)}
-.crumb .b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.crumb .t{color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .sp{flex:1}
-.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:20px;background:var(--raised);border:1px solid var(--line);font-size:13px;font-weight:550;white-space:nowrap}
-.pill i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
-.pill.sim i{background:var(--accent)}
-.pill.real i{background:var(--amber)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:9px;border:1px solid var(--line2);background:var(--raised);font-weight:600;white-space:nowrap}
-.btn:hover{border-color:var(--faint)}
+.sp{flex:1}
+.small{font-size:12.5px;color:var(--dim)}
+.mono{font-family:var(--mono)}
+kbd{font:11px var(--mono);min-width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;border:1px solid var(--line2);border-radius:5px;color:var(--dim)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px;border-radius:9px;border:1px solid var(--line2);background:var(--raised);font-weight:600;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--dim)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.ghost{background:transparent}
-.btn:disabled{opacity:.45;cursor:default}
-.mchip{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:9px;border:1px solid var(--line);font-size:13px;color:var(--dim)}
-.mchip b{color:var(--text);font-family:var(--mono);font-weight:600}
-.mchip:hover{border-color:var(--line2);color:var(--text)}
-.mchip .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
-.mchip.learning .dot{background:var(--amber);animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.3}}
-
-/* ---------- viewer */
-.vbar{display:flex;align-items:center;gap:10px}
-.seg{display:inline-flex;background:var(--raised);border:1px solid var(--line);border-radius:11px;padding:4px;gap:2px}
-.seg button{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:8px;color:var(--dim);font-weight:600}
+.btn.sm{padding:4px 10px;font-size:12.5px;border-radius:7px}
+.icon{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--dim)}
+.icon:hover:not(:disabled){background:var(--raised);color:var(--text)}
+.icon.on{color:var(--accent)}
+.seg{display:inline-flex;background:var(--raised);border-radius:9px;padding:3px;gap:2px}
+.seg button{padding:5px 12px;border-radius:7px;color:var(--dim);font-weight:600;font-size:13px;white-space:nowrap}
 .seg button:hover{color:var(--text)}
-.seg button.on{background:var(--raised2);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 1px 3px rgba(0,0,0,.25)}
-.vbar .sp{flex:1}
-.linkbtn{display:inline-flex;align-items:center;gap:8px;color:var(--dim);font-weight:600;padding:7px 10px;border-radius:8px}
-.linkbtn:hover,.linkbtn.on{color:var(--text);background:var(--raised)}
-.viewer{position:relative;flex:1;min-height:220px;background:var(--viewer);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
-canvas#view{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
-canvas#view.pan{cursor:grabbing}
-canvas#view.miss{cursor:crosshair}
-.chip{position:absolute;font-size:12.5px;font-weight:550;background:rgba(10,12,16,.72);color:#e9ebef;border:1px solid rgba(255,255,255,.13);border-radius:8px;padding:4px 9px;backdrop-filter:blur(6px);pointer-events:none;white-space:nowrap}
-.chip.mono{font-family:var(--mono);font-size:12px}
-.vtl{left:14px;top:14px}
-.vtr{position:absolute;right:14px;top:14px;display:flex;gap:8px}
-.vbtn{width:36px;height:36px;border-radius:9px;background:rgba(10,12,16,.72);border:1px solid rgba(255,255,255,.13);color:#e9ebef;display:inline-flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
-.vbtn:hover{border-color:rgba(255,255,255,.35)}
-.vbtn.on{color:#5eead4;border-color:#5eead4}
-.vbl{position:absolute;left:14px;bottom:14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
-.qbadge{display:inline-flex;align-items:center;gap:6px;background:#f5b742;color:#2b1d00;border-radius:7px;padding:3px 9px;font-size:12.5px;font-weight:650}
-.dims{font-family:var(--mono);font-size:12px;color:#cfd3da;text-shadow:0 1px 2px #000}
-.vbr{right:14px;bottom:14px;font-family:var(--mono);font-size:12px}
-.caption{position:absolute;left:14px;top:56px;max-width:min(560px,70%);background:rgba(10,12,16,.82);border:1px solid rgba(255,255,255,.13);border-radius:10px;padding:10px 13px;color:#e9ebef;pointer-events:none;backdrop-filter:blur(6px)}
-.caption .t{font-weight:650;margin-bottom:2px}
-.caption .d{color:#b5bac3;font-size:13px}
-.stages{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:5px}
-.stages .s{flex:1;min-width:0;text-align:center;padding:6px 4px;border-radius:8px;background:rgba(10,12,16,.78);border:1px solid rgba(255,255,255,.12);color:#8b919d;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.stages .s.done{color:#e9ebef}
-.stages .s.cur{border-color:#5eead4;color:#fff}
-.pcard{position:absolute;right:14px;top:60px;width:260px;background:rgba(14,16,21,.92);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px;color:#e9ebef;backdrop-filter:blur(8px)}
-.pcard img{width:100%;image-rendering:pixelated;border-radius:6px;display:block;background:#000}
-.pcard .lab3{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:11px;color:#8b919d;text-align:center;margin-top:3px}
+.seg button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+
+/* layout */
+.app{display:grid;grid-template-columns:256px minmax(0,1fr) 348px;height:100vh}
+.app.noside{grid-template-columns:0 minmax(0,1fr) 348px}
+.side,.review{background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.side{border-right:1px solid var(--line)}
+.review{border-left:1px solid var(--line)}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px 16px 14px;gap:10px}
+
+/* queue */
+.brand{display:flex;align-items:center;gap:9px;padding:16px 18px 14px;font-weight:650;font-size:17px}
+.side>.btn{margin:0 14px 14px;padding:11px}
+.side>.seg{margin:0 14px 8px}
+.side>.seg button{flex:1;padding:5px 0}
+.qhead{display:flex;align-items:center;padding:4px 18px 6px;color:var(--dim);font-size:12.5px}
+.qhead label{display:flex;align-items:center;gap:6px;cursor:pointer}
+input[type=checkbox],input[type=range]{accent-color:var(--accent)}
+.queue{flex:1;overflow-y:auto;padding:0 8px 8px}
+.obs{display:grid;grid-template-columns:48px 1fr 16px;gap:11px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:9px}
+.obs:hover{background:var(--raised)}
+.obs.sel{background:var(--raised);box-shadow:inset 0 0 0 1px var(--line2)}
+.obs .th{width:48px;height:38px;border-radius:6px;background:#000 center/cover no-repeat}
+.obs .nm,.obs .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obs .nm{font-weight:600}
+.obs .sub{font-size:12.5px;color:var(--dim)}
+.obs .sub.todo{color:var(--text)}
+.obs .sub.look{color:var(--amber)}
+.tick{color:var(--accent)}
+.empty{color:var(--dim);font-size:13px;padding:14px 10px}
+
+/* header + viewer */
+.bar{display:flex;align-items:center;gap:8px;min-height:36px}
+.title{min-width:0;display:flex;align-items:baseline;gap:10px}
+.title b{font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title span{white-space:nowrap}
+.chipbtn{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:8px;color:var(--dim);font-size:13px;white-space:nowrap}
+.chipbtn:hover{background:var(--raised)}
+.chipbtn b{color:var(--text);font-weight:600}
+.chipbtn i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.chipbtn.off i{background:var(--red)}
+.chipbtn.learning i{background:var(--amber);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.tool{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:8px;color:var(--dim);font-weight:600;font-size:13px;white-space:nowrap}
+.tool:hover{background:var(--raised);color:var(--text)}
+.tool.on{background:var(--accent-soft);color:var(--accent)}
+.viewer{position:relative;flex:1;min-height:200px;background:var(--viewer);border-radius:12px;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#view.pan{cursor:grabbing}
+#view.miss{cursor:crosshair}
+.glass{position:absolute;background:rgba(10,12,16,.78);color:#e9ebef;border-radius:8px;backdrop-filter:blur(6px)}
+.zoom{right:12px;bottom:12px;display:flex;align-items:center;padding:2px}
+.zoom button{min-width:30px;height:28px;padding:0 7px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600}
+.zoom button:hover:not(:disabled){background:rgba(255,255,255,.14)}
+#zoomPct{font-family:var(--mono);min-width:50px;font-weight:500}
+#info{left:12px;bottom:12px;padding:5px 10px;font:12px var(--mono);pointer-events:none}
+.caption{left:12px;top:12px;max-width:min(540px,70%);padding:9px 12px;pointer-events:none}
+.caption .t{font-weight:650}
+.caption .d{color:#bcc2cc;font-size:13px}
+.stages{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:4px}
+.stages button{flex:1;min-width:0;padding:6px 4px;border-radius:7px;background:rgba(10,12,16,.82);color:#9aa1ad;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stages button.done{color:#e9ebef}
+.stages button.cur{box-shadow:inset 0 0 0 1.5px #5eead4;color:#fff}
+.pcard{right:12px;top:12px;width:250px;padding:12px;background:rgba(14,16,21,.94)}
 .pcard .row{display:flex;gap:6px;margin-top:10px}
-.pcard .row button{flex:1;padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,.16);font-size:12.5px;font-weight:600}
-.pcard .row button:hover{border-color:#fff}
-.nodiff{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8b919d;font-size:14px;text-align:center;padding:30px;pointer-events:none}
-.loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#b5bac3;background:rgba(5,6,10,.55);z-index:3}
-.spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:#5eead4;animation:spin 0.9s linear infinite}
+.pcard .row button{flex:1;padding:6px 4px;border-radius:7px;border:1px solid rgba(255,255,255,.25);font-size:12.5px;font-weight:600}
+.pcard .stats .k,.pcard .l3{color:#a0a7b4}
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#bcc2cc;text-align:center;padding:30px;pointer-events:none}
+#loading{background:rgba(5,6,10,.6)}
+.spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#5eead4;animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.film{display:flex;align-items:center;gap:10px}
+.play{width:38px;height:38px;border-radius:50%;background:var(--text);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.play svg{fill:currentColor;stroke:none}
+.strip{flex:1;display:flex;gap:6px;overflow-x:auto;padding:3px}
+.fr{position:relative;flex:1 0 64px;max-width:120px;height:54px;border-radius:7px;background:#000 center/cover no-repeat;opacity:.72}
+.fr:hover{opacity:1}
+.fr.sel{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.fr .n{position:absolute;left:5px;bottom:3px;font:11px var(--mono);color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+.fr .q{position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:#f5b742;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+.fr .m{position:absolute;width:9px;height:9px;border:1.5px solid #5eead4;border-radius:2px;transform:translate(-50%,-50%)}
+.film select,.ctl select,.ctl input[type=number],.opts select,.opts input{background:var(--raised);border:1px solid var(--line2);border-radius:7px;padding:5px 7px}
 
-/* ---------- player + strip */
-.player{display:flex;align-items:center;gap:14px}
-.play{width:42px;height:42px;border-radius:50%;background:var(--text);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;flex:none}
-.pctl{color:var(--dim);width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px}
-.pctl:hover{color:var(--text);background:var(--raised)}
-.fcount{font-family:var(--mono);font-size:13px;color:var(--dim);white-space:nowrap}
-.fcount b{color:var(--text);font-weight:500}
-input[type=range].scrub{flex:1;appearance:none;height:4px;border-radius:3px;background:linear-gradient(to right,var(--text) var(--pct,0%),var(--line2) var(--pct,0%));outline:none}
-input[type=range].scrub::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--text);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line2)}
-input[type=range].scrub::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--text);border:3px solid var(--bg)}
-.speed{background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-family:var(--mono);font-size:12.5px;cursor:pointer}
-.striphead{display:flex;align-items:baseline;gap:10px;font-weight:650}
-.striphead span{color:var(--dim);font-weight:500;font-size:13px}
-.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;overflow-x:auto;padding-bottom:2px}
-.fr{position:relative;height:84px;border-radius:9px;background:#000 center/cover no-repeat;border:1.5px solid var(--line);cursor:pointer;min-width:84px}
-.fr:hover{border-color:var(--faint)}
-.fr.sel{border-color:var(--text);box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--text)}
-.fr .n{position:absolute;left:7px;bottom:5px;font-family:var(--mono);font-size:11.5px;color:#e9ebef;text-shadow:0 1px 2px #000}
-.fr .q{position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 2px rgba(0,0,0,.5)}
-.fr .m{position:absolute;width:12px;height:12px;border:1.5px solid #5eead4;border-radius:2px;transform:translate(-50%,-50%)}
-.legend{display:flex;gap:20px;color:var(--dim);font-size:13px}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;border:1.5px solid var(--accent);margin-right:7px;vertical-align:-1px}
-.legend i.qd{border:0;border-radius:50%;background:var(--amber)}
-
-/* ---------- review panel */
-.rhead{display:flex;align-items:center;gap:10px;padding:20px 22px 12px}
-.rhead h2{margin:0;font-size:19px;font-weight:650;letter-spacing:-.2px}
-.rhead .left{color:var(--dim);font-size:13px}
-.rhead .sp{flex:1}
-.rtabs{display:flex;gap:6px;padding:0 22px 14px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-.rtab{flex:none}
-.rtab{padding:6px 11px;border-radius:9px;border:1px solid var(--line2);font-weight:600;font-size:13px;color:var(--dim);display:inline-flex;gap:6px;align-items:center}
-.rtab:hover{color:var(--text)}
-.rtab.on{background:var(--raised2);border-color:var(--text);color:var(--text)}
-.rtab .d{width:6px;height:6px;border-radius:50%}
-.rtab .d.esc{background:var(--accent)}.rtab .d.dis{background:var(--red)}.rtab .d.alt{background:var(--amber)}
-.rtab.more{border-style:dashed}
-.rbody{flex:1;overflow-y:auto;padding:0 22px 12px}
-.ititle{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:650;margin:4px 0 8px}
-.ititle svg{color:var(--accent)}
-.kind{font-size:12px;font-weight:600;color:var(--dim);border:1px solid var(--line2);border-radius:6px;padding:1px 7px;margin-left:auto}
-.desc{color:var(--dim);margin:0 0 14px}
-.fb{border-radius:9px;padding:9px 11px;font-size:13px;margin:-4px 0 14px;font-weight:550}
-.fb.ok{background:var(--accent-soft);color:var(--accent)}
-.fb.no{background:var(--red-soft);color:var(--red)}
-.hr{height:1px;background:var(--line);margin:14px 0}
-.kv{display:flex;align-items:center;justify-content:space-between;margin:10px 0}
-.kv .k{color:var(--dim);display:inline-flex;align-items:center;gap:6px}
-.kv .v{font-family:var(--mono);font-size:15px;font-weight:600}
-.badge{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:3px 11px;font-size:12.5px;font-weight:650}
-.badge.warn{background:var(--amber-soft);color:var(--amber)}
-.badge.warn::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--amber)}
-.badge.good{background:var(--accent-soft);color:var(--accent)}
-.badge.good::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
-.info{width:15px;height:15px;border-radius:50%;border:1.3px solid var(--faint);color:var(--faint);font-size:10px;display:inline-flex;align-items:center;justify-content:center;cursor:help;font-weight:700}
-#bars{width:100%;height:70px;display:block;cursor:pointer}
-.barlab{display:flex;justify-content:space-between;color:var(--dim);font-size:12.5px;margin-top:2px}
-.cut{margin-top:12px}
-.cut img{width:100%;image-rendering:pixelated;border-radius:8px;border:1px solid var(--line);display:block;background:#000}
-.cut .l3{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:11.5px;color:var(--dim);text-align:center;margin-top:4px}
-.stats{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 12px;font-size:12.5px;margin-top:10px}
+/* review */
+.rhead{display:flex;align-items:center;padding:12px 12px 8px 20px;min-height:54px}
+.rhead h2{margin:0;font-size:16px;font-weight:650}
+.dots{display:flex;gap:5px;padding:0 20px 12px;flex-wrap:wrap}
+.dots button{width:23px;height:24px;border-radius:6px;background:var(--raised);font:12px var(--mono);color:var(--dim)}
+.dots button:hover{color:var(--text)}
+.dots button.on{box-shadow:inset 0 0 0 1.5px var(--text);color:var(--text)}
+.dots .escalate{background:var(--accent-soft);color:var(--accent)}
+.dots .dismiss{background:var(--red-soft);color:var(--red)}
+.dots .another_view{background:var(--amber-soft);color:var(--amber)}
+.rbody{flex:1;overflow-y:auto;padding:0 20px 14px}
+.verdict{display:flex;align-items:flex-end;gap:10px}
+.verdict .v{font-size:20px;font-weight:650;line-height:1.2;flex:1}
+.verdict .p{font-size:28px;font-weight:650;line-height:1;font-variant-numeric:tabular-nums}
+.good{color:var(--accent)}.look{color:var(--amber)}.bad{color:var(--red)}
+.meter{position:relative;height:8px;border-radius:4px;background:var(--raised);margin:12px 0 4px}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:currentColor}
+.meter u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text)}
+.mlab{position:relative;height:18px;font-size:12px;color:var(--dim)}
+.mlab span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.checks{list-style:none;margin:12px 0 16px;padding:0;display:grid;gap:7px}
+.checks li{display:grid;grid-template-columns:18px 1fr;gap:8px}
+.checks svg{margin-top:2px}
+.h{font-weight:600;margin:0 0 7px;display:flex;gap:8px;align-items:baseline}
+.cut{width:100%;image-rendering:pixelated;border-radius:7px;display:block;background:#000}
+.l3{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:12px;color:var(--dim);text-align:center;margin:4px 0 14px}
+#bars{width:100%;height:62px;display:block;cursor:pointer;margin-bottom:12px}
+details summary{cursor:pointer;color:var(--dim);font-weight:600;font-size:13px;padding:3px 0}
+details summary:hover{color:var(--text)}
+.stats{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 12px;font-size:12.5px;margin-top:6px}
 .stats .k{color:var(--dim)}
 .stats span:not(.k){font-family:var(--mono)}
-.dhead{font-weight:650;font-size:16px;margin:18px 0 10px}
-.dec{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line2);border-radius:11px;margin-bottom:10px;font-weight:650;text-align:left}
-.dec:hover{border-color:var(--faint);background:var(--raised)}
-.dec .sp{flex:1}
-.dec.on.esc{border-color:var(--accent);background:var(--accent-soft)}
-.dec.on.alt{border-color:var(--amber);background:var(--amber-soft)}
-.dec.on.dis{border-color:var(--red);background:var(--red-soft)}
-.wlist .w{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.wlist .w:hover .wt{color:var(--accent)}
-.wlist .wf{font-family:var(--mono);font-size:12px;color:var(--dim);min-width:58px;padding-top:2px}
-.wlist .wt{font-weight:600}
-.wlist .wd{color:var(--dim);font-size:13px}
-.rfoot{padding:14px 22px 18px;border-top:1px solid var(--line)}
-.rfoot .msg{text-align:center;color:var(--dim);font-size:13px;margin-bottom:10px}
-.next{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border-radius:12px;background:var(--raised2);font-weight:650;color:var(--dim)}
-.next.ready{background:var(--text);color:var(--bg)}
-.blank{color:var(--dim);padding:30px 4px;text-align:center;line-height:1.55}
+.note{border-radius:9px;padding:9px 12px;font-size:13px;margin:0 0 14px;background:var(--amber-soft)}
+.note.info{background:var(--raised);color:var(--dim)}
+.note summary{color:var(--amber);padding:0}
+.note button{display:block;text-align:left;margin-top:6px;width:100%}
+.note button:hover{text-decoration:underline}
+.fb{border-radius:9px;padding:9px 12px;margin-bottom:14px;font-weight:600}
+.fb.good{background:var(--accent-soft)}.fb.bad{background:var(--red-soft)}
+.diag{background:var(--raised);border-radius:9px;padding:9px 12px;font-size:13px;margin:12px 0}
+.blank h3{margin:18px 0 6px;font-size:19px}
+.blank p{color:var(--dim);margin:0 0 14px}
+.rfoot{padding:14px 20px 14px;border-top:1px solid var(--line)}
+.ask{font-weight:650;font-size:15px;margin-bottom:9px}
+.answers{display:grid;grid-template-columns:1fr 78px 1fr;gap:8px}
+.ans{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 4px 9px;border-radius:10px;border:1.5px solid var(--line2);font-weight:650}
+.ans:hover{background:var(--raised)}
+.ans.yes{border-color:var(--accent);color:var(--accent)}
+.ans.no{border-color:var(--red);color:var(--red)}
+.ans.mid{color:var(--dim)}
+.ans.on.yes{background:var(--accent);color:var(--accent-ink)}
+.ans.on.no{background:var(--red);color:#2b0606}
+.ans.on.mid{background:var(--amber);border-color:var(--amber);color:#2b1d00}
+body.light .ans.on.no,body.light .ans.on.mid{color:#fff}
+.ans.on kbd{color:inherit;border-color:currentColor}
+.under{display:flex;align-items:center;min-height:32px;margin-top:8px;gap:8px}
+#nextBtn{width:100%;margin-top:4px;padding:11px}
 
-/* ---------- drawers, popovers, modals */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30}
-.drawer{position:fixed;right:0;top:0;bottom:0;width:420px;max-width:92vw;background:var(--panel);border-left:1px solid var(--line);z-index:31;display:flex;flex-direction:column;box-shadow:var(--shadow)}
-.drawer header{display:flex;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
-.drawer header h3{margin:0;font-size:17px}
-.drawer header .sp{flex:1}
-.drawer .body{flex:1;overflow-y:auto;padding:6px 20px 20px}
-.sec{padding:14px 0;border-bottom:1px solid var(--line)}
-.sec h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--dim);display:flex;gap:8px;align-items:center}
-.sec h4 .r{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
+/* drawer, menus, dialogs */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:400px;max-width:94vw;background:var(--panel);z-index:31;overflow-y:auto;box-shadow:var(--shadow);padding:0 20px 24px}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px;position:sticky;top:0;background:var(--panel)}
+.drawer h3,.modal h3{margin:0;font-size:17px}
+.sec{padding:14px 0;border-top:1px solid var(--line)}
+.sec h4{margin:0 0 8px;font-size:14px}
 .ctl{display:flex;align-items:center;gap:10px;margin:8px 0}
-.ctl label{color:var(--dim);min-width:110px}
-.ctl input[type=range]{flex:1;accent-color:var(--accent)}
-.ctl input[type=number],.ctl select{background:var(--raised);border:1px solid var(--line2);border-radius:8px;padding:5px 8px;width:90px}
-.ctl select{width:auto}
-.ctl input[type=checkbox]{accent-color:var(--accent)}
-.mono{font-family:var(--mono)}
-.small{font-size:12.5px;color:var(--dim)}
-#strip{width:100%;height:80px;display:block;background:var(--raised);border-radius:9px;border:1px solid var(--line)}
+.ctl>label:first-child{min-width:104px}
+.ctl label{color:var(--dim)}
+.ctl input[type=range]{flex:1;min-width:0}
+.ctl input[type=number]{width:74px}
+#strip{width:100%;height:80px;display:block;background:var(--raised);border-radius:9px}
 .progress{height:6px;background:var(--raised);border-radius:4px;overflow:hidden;margin-top:8px}
 .progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
-.report{background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-top:9px;font-size:13px}
-.report .ok{color:var(--green);font-weight:650}.report .no{color:var(--red);font-weight:650}
+.report{background:var(--raised);border-radius:9px;padding:9px 12px;margin-top:9px;font-size:13px}
+.report .ok{color:var(--accent);font-weight:650}.report .no{color:var(--red);font-weight:650}
 .report ul{margin:4px 0 0 16px;padding:0}
-.ver{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ver{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px}
 .ver .id{font-family:var(--mono);font-weight:650}
-.ver.active .id{color:var(--green)}
+.ver.active .id{color:var(--accent)}
 .ver .n{flex:1;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mini{padding:3px 9px;border-radius:7px;border:1px solid var(--line2);font-size:12px;font-weight:600}
-.mini:hover{border-color:var(--faint)}
-.pop{position:fixed;z-index:32;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);padding:12px 14px;min-width:240px}
-.pop h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--dim)}
-.pop .opt{display:flex;align-items:center;gap:10px;padding:6px 2px;cursor:pointer}
-.pop .opt input{accent-color:var(--accent)}
-.pop .opt .sw{width:12px;height:3px;border-radius:2px}
-.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:33;width:min(720px,94vw);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);padding:22px 26px}
-.modal h3{margin:0 0 4px;font-size:19px}
-.modal h5{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--dim)}
-.modal ol{margin:6px 0;padding-left:20px}
-.modal li{margin:4px 0}
-.keys{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 12px;align-items:center;font-size:13.5px}
-.drop{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(5,6,10,.72)}
-.drop .card{border:2px dashed var(--line2);border-radius:18px;padding:34px 40px;max-width:560px;background:var(--panel);text-align:center}
-.drop.hover .card{border-color:var(--accent)}
-.drop h3{margin:0 0 6px}
-.opts{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;text-align:left;margin:18px auto 0;max-width:440px}
-.opts label{color:var(--dim);align-self:center}
-.opts select,.opts input{background:var(--raised);border:1px solid var(--line2);border-radius:8px;padding:6px 8px}
-#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;display:flex;flex-direction:column;gap:8px;z-index:50;align-items:center}
-.toast{background:var(--raised2);border:1px solid var(--line2);border-radius:10px;padding:9px 15px;max-width:640px;box-shadow:var(--shadow);font-size:13.5px}
-.toast.good{border-color:var(--accent)}.toast.bad{border-color:var(--red)}
-.diag{background:rgba(244,114,182,.1);border:1px solid rgba(244,114,182,.35);border-radius:9px;padding:8px 10px;font-size:12.5px;margin-top:8px}
-.tip{position:fixed;z-index:60;background:var(--raised2);border:1px solid var(--line2);border-radius:8px;padding:6px 9px;font-size:12.5px;max-width:280px;pointer-events:none;box-shadow:var(--shadow)}
+.pop{position:fixed;z-index:32;background:var(--panel);border:1px solid var(--line2);border-radius:11px;box-shadow:var(--shadow);padding:6px;min-width:216px}
+.pop button,.pop label{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:7px;cursor:pointer;text-align:left}
+.pop button:hover,.pop label:hover{background:var(--raised)}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:33;width:min(560px,94vw);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--shadow);padding:20px 24px}
+.modal header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.zone{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;border:2px dashed var(--line2);border-radius:12px;padding:32px 20px;text-align:center}
+.zone:hover,.zone.hover{border-color:var(--accent);background:var(--accent-soft)}
+.zone b{font-size:16px}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.choice button{border:1.5px solid var(--line2);border-radius:11px;padding:14px;text-align:left}
+.choice button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.choice b{display:block;margin:10px 0 3px;font-size:15px}
+.opts{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:10px 0;align-items:center}
+.keys{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:7px 12px;align-items:center;font-size:13.5px}
+.modal ol{padding-left:20px;margin:6px 0 14px}
+.modal li{margin:5px 0}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:50;align-items:center}
+.toast{display:flex;gap:14px;background:var(--raised);border:1px solid var(--line2);border-radius:9px;padding:9px 14px;max-width:620px;box-shadow:var(--shadow);font-size:13.5px}
+.toast.good{border-color:var(--accent);color:var(--text)}.toast.bad{border-color:var(--red);color:var(--text)}
+@media(max-width:1180px){.app{grid-template-columns:216px minmax(0,1fr) 312px}.app.noside{grid-template-columns:0 minmax(0,1fr) 312px}.tool span,#titleSub{display:none}}
+@media(max-width:820px){
+  html,body{height:auto}
+  .app,.app.noside{display:block;height:auto}
+  .queue{display:flex;overflow-x:auto}.queue .obs{flex:0 0 200px}
+  .viewer{flex:none;height:56vh}.bar{flex-wrap:wrap}
+  .review{border:0;overflow:visible}.rfoot{position:sticky;bottom:0;background:var(--panel)}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:2s!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app" id="app">
-  <!-- ======================================================= sidebar -->
-  <aside class="side">
-    <div class="brand">
-      <svg viewBox="0 0 32 32" fill="none"><path d="M4 26 L14 5 L18 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 26 L19 16 L28 26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><circle cx="24" cy="7" r="2.3" fill="var(--accent)"/></svg>
-      Terranova
-    </div>
-    <div class="dataset">
-      <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5" opacity=".5"/></svg>
-      <select id="dataset">
-        <option value="all">All observations</option>
-        <option value="Simulated">Practice set</option>
-        <option value="real">My data</option>
-      </select>
-      <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-    </div>
-    <div class="qhead">Review queue <span class="count" id="qcount">0 / 0</span><span class="sp"></span>
-      <button class="iconbtn" id="filterBtn" title="Filter the queue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
-    </div>
+  <aside class="side" aria-label="Queue">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 32 32" stroke-width="2.6"><path d="M4 26 14 5l4 8"/><path d="m11 26 8-10 9 10" opacity=".55"/><circle cx="24" cy="7" r="2.3" fill="var(--accent)" stroke="none"/></svg>Terranova</div>
+    <button class="btn primary" id="openData"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Upload photos</button>
+    <div class="seg" id="sets"><button data-s="all" class="on">All</button><button data-s="mine">My photos</button><button data-s="Simulated">Practice</button></div>
+    <div class="qhead"><span id="qcount"></span><span class="sp"></span><label><input type="checkbox" id="hideDone">Hide done</label></div>
     <div class="queue" id="queue"></div>
-    <div class="sidefoot">
-      <button class="sidelink" id="openData"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H3V7Z"/><path d="M3 10h18l-2 9H5L3 10Z"/></svg>Open data</button>
-      <button class="sidelink" id="guideBtn"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9v.3" stroke-linecap="round"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>Quick guide<span class="sp"></span><kbd>?</kbd></button>
-    </div>
   </aside>
 
-  <!-- ======================================================= top bar -->
-  <header class="top">
-    <button class="iconbtn" id="sideToggle" title="Show or hide the queue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
-    <div class="crumb"><span class="a">Review desk</span><span class="a">/</span><span class="b" id="crumbName">No observation</span><span class="t" id="crumbTitle"></span></div>
-    <span class="sp"></span>
-    <span class="pill" id="srcPill"><i></i><span id="srcTxt">–</span></span>
-    <button class="mchip" id="modelBtn" title="Model, threshold and learning"><span class="dot"></span>Model <b id="mVer">–</b></button>
-    <button class="iconbtn" id="themeBtn" title="Light / dark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
-    <button class="iconbtn" id="pauseBtn" title="Pause automatic learning"><svg id="pauseIco" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
-    <button class="iconbtn" id="setBtn" title="Front-end settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
-    <button class="btn" id="exportBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>Export</button>
-  </header>
-
-  <!-- ======================================================= viewer -->
   <main class="center">
-    <div class="vbar">
-      <div class="seg" id="views">
-        <button data-v="image" class="on"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="9" cy="9" r="1.7"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>Image</button>
-        <button data-v="compare"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="7" height="15" rx="1.5"/><rect x="13.5" y="4.5" width="7" height="15" rx="1.5" stroke-dasharray="2.5 2"/></svg>Compare</button>
-        <button data-v="diff">Difference</button>
-        <button data-v="pipeline">Pipeline</button>
-      </div>
+    <div class="bar">
+      <button class="icon" id="sideToggle" title="Show or hide the list" aria-label="Show or hide the list"><svg width="19" height="19" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+      <div class="title"><b id="titleName">Nothing open</b><span class="small" id="titleSub"></span></div>
       <span class="sp"></span>
-      <button class="linkbtn" id="ovBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>Overlays</button>
+      <button class="chipbtn" id="modelBtn" title="Cutoff, learning and detection settings"><i></i><b id="mVer">–</b><span id="mCut"></span></button>
+      <button class="icon" id="menuBtn" title="More" aria-label="More"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>
     </div>
-
+    <div class="bar">
+      <div class="seg" id="views"><button data-v="image" class="on">Image</button><button data-v="compare">Compare</button><button data-v="diff">Difference</button><button data-v="pipeline">Pipeline</button></div>
+      <span class="sp"></span>
+      <button class="tool" id="missBtn" title="Drag along a streak the model missed (M)"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M4 20 20 4" stroke-dasharray="3 4"/><circle cx="4" cy="20" r="1.4"/><circle cx="20" cy="4" r="1.4"/></svg><span>Mark a missed streak</span></button>
+      <button class="tool" id="ovBtn" title="What is drawn on the image"><svg width="17" height="17" viewBox="0 0 24 24"><path d="m12 3-9 5 9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg><span>Layers</span></button>
+    </div>
     <div class="viewer" id="viewer">
-      <canvas id="view"></canvas>
-      <div class="chip mono vtl" id="expChip">–</div>
-      <div class="vtr">
-        <button class="vbtn" id="missBtn" title="Mark a streak the pipeline missed (M), then drag along it"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20 20 4" stroke-dasharray="3 3"/><circle cx="4" cy="20" r="1.6" fill="currentColor"/><circle cx="20" cy="4" r="1.6" fill="currentColor"/></svg></button>
-        <button class="vbtn" id="zoomBtn" title="Zoom to the selected candidate (Z); double-click to fit"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5-5M10.5 8v5M8 10.5h5"/></svg></button>
-        <button class="vbtn" id="fullBtn" title="Full screen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <canvas id="view" aria-label="Image viewer"></canvas>
+      <div class="glass" id="info"></div>
+      <div class="glass zoom" id="zoomBox">
+        <button id="zOut" title="Zoom out (−)" aria-label="Zoom out">−</button><button id="zoomPct" title="Fit the whole image (F)">Fit</button><button id="zIn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+        <button id="zoomBtn" title="Zoom to the candidate (Z)" aria-label="Zoom to the candidate"><svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+        <button id="fullBtn" title="Full screen" aria-label="Full screen"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
-      <div class="vbl"><span class="qbadge hidden" id="qBadge"></span><span class="dims" id="dims"></span></div>
-      <div class="chip mono vbr" id="frameChip" style="position:absolute">–</div>
-      <div class="caption hidden" id="caption"><div class="t"></div><div class="d"></div></div>
+      <div class="glass caption hidden" id="caption"><div class="t"></div><div class="d"></div></div>
       <div class="stages hidden" id="stages"></div>
-      <div class="pcard hidden" id="pcard"></div>
-      <div class="nodiff hidden" id="nodiff"></div>
-      <div class="loading hidden" id="loading"><div class="spin"></div><div id="loadTxt">Analysing…</div></div>
+      <div class="glass pcard hidden" id="pcard"></div>
+      <div class="cover hidden" id="nodiff"></div>
+      <div class="cover hidden" id="loading"><div class="spin"></div><div id="loadTxt"></div></div>
     </div>
-
-    <div class="player">
-      <button class="play" id="playBtn" title="Play / pause (Space)"><svg id="playIco" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5-13-7.5Z"/></svg></button>
-      <button class="pctl" id="firstBtn" title="First frame (Home)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="2.5" height="14" rx="1"/><path d="M19 5v14L8 12l11-7Z"/></svg></button>
-      <button class="pctl" id="nextFBtn" title="Next frame (→)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l11-7L5 5Z"/><rect x="17.5" y="5" width="2.5" height="14" rx="1"/></svg></button>
-      <span class="fcount"><b id="fNow">00</b> / <span id="fTot">00</span></span>
-      <input type="range" class="scrub" id="scrub" min="0" max="0" value="0">
-      <select class="speed" id="speed" title="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
-    </div>
-    <div class="stripwrap">
-      <div class="striphead">Frames <span id="stripInfo">–</span></div>
-      <div class="strip" id="frames" style="margin-top:10px"></div>
-      <div class="legend" style="margin-top:10px"><span><i></i>Selected</span><span><i class="qd"></i>Quality flag</span><span class="small" id="legendNote"></span></div>
+    <div class="film" id="film">
+      <button class="play" id="playBtn" title="Play or pause (Space)" aria-label="Play or pause"><svg id="playIco" width="17" height="17" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5Z"/></svg></button>
+      <div class="strip" id="frames"></div>
+      <select id="speed" title="Playback speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
     </div>
   </main>
 
-  <!-- ======================================================= review -->
-  <section class="review">
-    <div class="rhead"><h2>Review</h2><span class="left" id="leftTxt"></span><span class="sp"></span>
-      <button class="iconbtn" id="revInfo" title="How to decide"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6" stroke-linecap="round"/><circle cx="12" cy="7.6" r=".9" fill="currentColor"/></svg></button>
-    </div>
-    <div class="rtabs" id="rtabs"></div>
-    <div class="rbody" id="rbody"><div class="blank">Choose an observation in the queue, or start with the <b>Practice set</b>: simulated observations with a known answer.</div></div>
-    <div class="rfoot">
-      <div class="msg" id="footMsg">Choose an action to continue.</div>
-      <button class="next" id="nextBtn">Next item <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
-    </div>
+  <section class="review" aria-label="Review">
+    <div class="rhead"><h2 id="rTitle">Review</h2><span class="sp"></span>
+      <button class="icon" id="prevItem" title="Previous candidate (K)" aria-label="Previous candidate"><svg width="18" height="18" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button class="icon" id="nextItemBtn" title="Next candidate (J)" aria-label="Next candidate"><svg width="18" height="18" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+    <div class="dots" id="dots"></div>
+    <div class="rbody" id="rbody"></div>
+    <div class="rfoot" id="rfoot"></div>
   </section>
 </div>
 
-<!-- ======================================================= model drawer -->
 <div class="scrim hidden" id="scrim"></div>
-<div class="drawer hidden" id="drawer">
-  <header><h3>Model &amp; learning</h3><span class="sp"></span><button class="iconbtn" id="drawerClose">✕</button></header>
-  <div class="body">
-    <div class="sec">
-      <h4>Threshold <span class="r small" id="counts"></span></h4>
-      <div class="ctl"><label>p ≥</label><input type="range" id="thr" min="0.01" max="0.99" step="0.01"><span class="mono" id="thrVal">0.35</span></div>
-      <canvas id="strip" width="760" height="160"></canvas>
-      <div class="small" id="stripTxt" style="margin-top:5px">Your labels, scored by the active model.</div>
-      <div class="ctl" style="margin-top:8px"><button class="mini" id="useSug" disabled>Use suggestion</button><label style="min-width:0"><input type="checkbox" id="autoThr"> auto-tune threshold</label></div>
-    </div>
-    <div class="sec">
-      <h4>Learning</h4>
-      <div class="ctl"><button class="btn primary" id="learnBtn">Learn now</button><label style="min-width:0"><input type="checkbox" id="autoLearn" checked> every</label><input type="number" id="learnEvery" min="1" value="10" style="width:60px"><span class="small">labels</span></div>
-      <div class="progress hidden" id="prog"><i></i></div>
-      <div class="small" id="learnMsg" style="margin-top:6px"></div>
-      <div id="report"></div>
-      <div class="ctl" style="margin-top:10px"><button class="mini" id="recalBtn">Recalibrate confidence</button><span class="small">refit the temperature on your labels (≥ 20)</span></div>
-      <div class="small" id="practiceScore" style="margin-top:8px"></div>
-    </div>
-    <div class="sec" style="border:0">
-      <h4>Versions</h4>
-      <div id="versions"></div>
-      <div class="small" style="margin-top:8px">Each kept version is in <span class="mono">studio_data/versions/</span> with an ONNX file. Test it properly with <span class="mono">real_eval.py --onnx …</span> on held-out days.</div>
-    </div>
+<div class="drawer hidden" id="drawer" role="dialog" aria-label="Model">
+  <header><h3>Model</h3><button class="icon" id="drawerClose" aria-label="Close">✕</button></header>
+  <div class="sec" style="border:0">
+    <h4>Cutoff</h4>
+    <div class="ctl"><input type="range" id="thr" min="0.01" max="0.99" step="0.01" aria-label="Cutoff"><b class="mono" id="thrVal">35%</b></div>
+    <div class="small">Candidates that score below this are hidden. 35% was chosen on your validation days.</div>
+    <canvas id="strip" width="760" height="160" style="margin-top:10px"></canvas>
+    <div class="small" id="stripTxt" style="margin-top:5px"></div>
+    <div class="ctl"><button class="btn sm" id="useSug" disabled>Use suggestion</button><label><input type="checkbox" id="autoThr"> adjust by itself</label></div>
   </div>
+  <div class="sec">
+    <h4>Learning</h4>
+    <div class="ctl"><button class="btn primary" id="learnBtn">Learn now</button><label><input type="checkbox" id="autoLearn" checked> after every</label><input type="number" id="learnEvery" min="1" value="10" aria-label="Labels between learning runs"><span class="small">labels</span></div>
+    <div class="progress hidden" id="prog"><i></i></div>
+    <div class="small" id="learnMsg"></div>
+    <div id="report"></div>
+    <div class="small" id="counts" style="margin-top:8px"></div>
+    <div class="small" id="practiceScore"></div>
+    <div class="ctl"><button class="btn sm" id="recalBtn">Recalibrate scores</button><span class="small">needs 20 labels</span></div>
+  </div>
+  <div class="sec"><h4>Versions</h4><div id="versions"></div></div>
+  <details class="sec"><summary>Detection settings (this observation)</summary>
+    <div class="ctl"><label for="sFE">Front end</label><select id="sFE"><option value="v3">v3</option><option value="v4">v4</option><option value="v5">v5 (current)</option></select></div>
+    <div class="ctl"><label for="sKL">Line threshold</label><input type="range" id="sKL" min="3.5" max="7" step="0.05" value="4.75"><span class="mono" id="sKLv">4.75</span></div>
+    <div class="small" id="klPrev">&nbsp;</div>
+    <div class="ctl"><label for="sMC">Max line cands</label><input type="number" id="sMC" value="64" min="1"></div>
+    <div class="ctl"><label for="sBd">Ignored border</label><input type="number" id="sBd" value="8" min="0"><span class="small">px</span></div>
+    <div class="ctl"><label for="sDr">Star drift</label><input type="number" id="sDr" value="0" step="0.1"><span class="small">px per frame</span></div>
+    <div class="ctl"><button class="btn sm" id="rerun">Analyse again</button></div>
+    <div class="small">The model was trained with one front end. Another one changes what it sees, so the cutoff no longer holds.</div>
+  </details>
 </div>
 
-<!-- ======================================================= popovers -->
 <div class="pop hidden" id="ovPop">
-  <h4>Overlays</h4>
-  <label class="opt"><input type="checkbox" data-o="boxes" checked> Candidate boxes</label>
-  <label class="opt"><input type="checkbox" data-o="trails" checked> Track trails</label>
-  <label class="opt"><input type="checkbox" data-o="others" checked> Other candidates</label>
-  <label class="opt"><input type="checkbox" data-o="heat"> Line-filter map <span class="small">(H)</span></label>
-  <label class="opt"><input type="checkbox" data-o="misses" checked> Marked misses</label>
-  <label class="opt"><input type="checkbox" data-o="info" checked> Frame info</label>
+  <label><input type="checkbox" data-o="boxes" checked> Candidates</label>
+  <label><input type="checkbox" data-o="trails" checked> Movement trail</label>
+  <label><input type="checkbox" data-o="heat"> Line-filter map <span class="sp"></span><kbd>H</kbd></label>
 </div>
-<div class="pop hidden" id="filterPop">
-  <h4>Show</h4>
-  <label class="opt"><input type="radio" name="flt" value="all" checked> All</label>
-  <label class="opt"><input type="radio" name="flt" value="todo"> Still to review</label>
-  <label class="opt"><input type="radio" name="flt" value="flag"> With quality flags</label>
-  <div class="hr"></div>
-  <button class="mini" id="morePractice">Add 8 practice observations</button>
-</div>
-<div class="pop hidden" id="setPop" style="width:360px">
-  <h4>Front end (this observation)</h4>
-  <div class="ctl"><label>front end</label><select id="sFE"><option value="v3">v3 box + line</option><option value="v4">v4 masked lines</option><option value="v5">v5 sharp mask + local noise</option></select></div>
-  <div class="ctl"><label>k_line</label><input type="range" id="sKL" min="3.5" max="7" step="0.05" value="4.75"><span class="mono" id="sKLv">4.75</span></div>
-  <div class="small" id="klPrev" style="margin:-2px 0 6px 120px">&nbsp;</div>
-  <div class="ctl"><label>max candidates</label><input type="number" id="sMC" value="64" min="1"></div>
-  <div class="ctl"><label>border mask</label><input type="number" id="sBd" value="8" min="0"><span class="small">px</span></div>
-  <div class="ctl"><label>star drift</label><input type="number" id="sDr" value="0" step="0.1"><span class="small">px / frame</span></div>
-  <div class="ctl"><button class="btn primary" id="rerun">Re-analyse</button><button class="btn ghost" id="setClose">Close</button></div>
-  <div class="small">The classifier was trained on one front end; others change what it sees. v5 thresholds at k_line − 0.5 (its significance is local).</div>
+<div class="pop hidden" id="menuPop">
+  <button id="exportBtn">Export review</button>
+  <button id="morePractice">Add 8 practice sets</button>
+  <button id="themeBtn">Light or dark theme</button>
+  <button id="guideBtn">Quick guide <span class="sp"></span><kbd>?</kbd></button>
 </div>
 
-<!-- ======================================================= guide -->
-<div class="modal hidden" id="guide">
-  <h3>Quick guide</h3>
-  <div class="small">Review desk for the Terranova pipeline: the same front end and classifier that real_eval.py measures.</div>
-  <h5>Workflow</h5>
+<div class="modal hidden" id="guide" role="dialog" aria-label="Quick guide">
+  <header><h3>Quick guide</h3><button class="icon" data-close aria-label="Close">✕</button></header>
   <ol>
-    <li><b>Pick an observation</b> in the queue (left). The Practice set is simulated with a known answer: start there to calibrate your eye; it never trains the model.</li>
-    <li><b>Play the frames.</b> A real object moves on a straight line at a steady speed. Cosmic rays appear once; hot pixels and star residuals stay put.</li>
-    <li><b>Check the views.</b> Difference shows only what changed. Compare swipes between this and the previous frame. Pipeline replays each stage and lets you label single candidates.</li>
-    <li><b>Decide</b> each item: Escalate (real), Request another view (no label, it stays in the queue), Dismiss (artefact). Every frame of a track is labelled.</li>
-    <li><b>Mark misses</b> (M, then drag along the streak in Difference): the studio tells you whether the front end or the classifier missed it.</li>
-    <li><b>Learn.</b> Every N labels the model fine-tunes and is kept only if it is not worse on your check labels and the synthetic guard set.</li>
+    <li><b>Upload</b> night-sky photos, or start with Practice, where the right answer is known.</li>
+    <li><b>Look</b> at the outlined candidate. A real object moves in a straight line at a steady speed. A cosmic ray appears once; a hot pixel stays put.</li>
+    <li><b>Answer</b> Real object, Unsure or Not real. Unsure saves no label.</li>
+    <li><b>Missed something?</b> Press <kbd>M</kbd> and drag along it. The studio says which stage missed it.</li>
+    <li><b>Inconclusive</b> means the frames couldn’t be checked (repeated, missing, blurred or too few). It is not the same as an empty sky.</li>
   </ol>
-  <h5>Keys</h5>
   <div class="keys">
-    <kbd>1</kbd><span>Escalate candidate</span><kbd>Space</kbd><span>Play / pause</span>
-    <kbd>2</kbd><span>Request another view</span><kbd>← →</kbd><span>Previous / next frame</span>
-    <kbd>3</kbd><span>Dismiss candidate</span><kbd>J K</kbd><span>Next / previous item</span>
-    <kbd>I</kbd><span>Image view</span><kbd>N P</kbd><span>Next / previous observation</span>
-    <kbd>C</kbd><span>Compare view</span><kbd>M</kbd><span>Mark a missed streak</span>
-    <kbd>D</kbd><span>Difference view</span><kbd>H</kbd><span>Line-filter map</span>
-    <kbd>L</kbd><span>Pipeline view</span><kbd>Z / F</kbd><span>Zoom to candidate / fit</span>
-    <kbd>R A</kbd><span>Pipeline: label real / artefact</span><kbd>Esc</kbd><span>Close, stop the miss tool</span>
+    <kbd>1</kbd><span>Real object</span><kbd>Space</kbd><span>Play or pause</span>
+    <kbd>2</kbd><span>Unsure</span><kbd>← →</kbd><span>Previous, next frame</span>
+    <kbd>3</kbd><span>Not real</span><kbd>K J</kbd><span>Previous, next candidate</span>
+    <kbd>U</kbd><span>Undo the last answer</span><kbd>P N</kbd><span>Previous, next in the list</span>
+    <kbd>Enter</kbd><span>Continue when done</span><kbd>+ −</kbd><span>Zoom</span>
+    <kbd>I C</kbd><span>Image, Compare</span><kbd>Z F</kbd><span>Zoom to candidate, fit</span>
+    <kbd>D L</kbd><span>Difference, Pipeline</span><kbd>M</kbd><span>Mark a missed streak</span>
   </div>
-  <h5>Honest limits</h5>
-  <div class="small">Your decisions are a biased sample; suggestions are only as good as how representative they are. Final numbers come from real_eval.py on held-out days. Never open frames from locked test days here.</div>
-  <div style="text-align:right;margin-top:16px"><button class="btn" id="guideClose">Close</button></div>
+  <p class="small">Never open your locked test days here (2026021, 2026067, 2026248). Official numbers come from real_eval.py, not from this tool.</p>
 </div>
 
-<!-- ======================================================= drop zone -->
-<div class="drop hidden" id="drop">
-  <div class="card">
-    <h3>Open consecutive frames</h3>
-    <div class="small">FITS (NEOSSat or your camera), 16-bit TIFF or PNG. Same size, same pointing. Each pair of frames makes one difference image.</div>
-    <div class="opts">
-      <label>dark</label>
-      <select id="oDark"><option value="auto">auto (leave-one-out median if ≥ 4 frames)</option><option value="loo">leave-one-out median</option><option value="seq">median of all frames</option><option value="none">none</option></select>
-      <label>use labels for</label>
-      <select id="oRole"><option value="auto">auto (1 pair in 5 kept for checking)</option><option value="train">training</option><option value="check">checking only (never trained on)</option></select>
-      <label>name</label><input id="oTitle" placeholder="optional, e.g. 2026-046 TOI7356">
+<div class="modal hidden" id="offline" role="dialog" aria-label="Studio not running">
+  <header><h3>The studio isn't running</h3></header>
+  <p>This page is only the screen. The model runs in <b>terranova_studio.py</b>, so opening this file by itself (or in a preview) can't analyse photos.</p>
+  <ol><li>In Terminal, go to your terranova_model folder and run:<br><span class="mono small">python terranova_studio.py --run runs/ens_v5 --front-end v5 --store studio_ens_v5</span></li>
+  <li>Leave Terminal open and go to <a href="http://127.0.0.1:8765" target="_blank" style="color:var(--accent)">http://127.0.0.1:8765</a></li></ol>
+</div>
+
+<div class="modal hidden" id="drop" role="dialog" aria-label="Upload photos">
+  <header><h3 id="dropTitle">Upload photos</h3><button class="icon" data-close aria-label="Close">✕</button></header>
+  <div id="stepPick">
+    <button class="zone" id="chooseBtn"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Choose photos or drop them here</b><span class="small">JPEG, PNG, HEIC, TIFF or FITS. One photo is enough; several in a row work better.</span></button>
+  </div>
+  <div id="stepMode" class="hidden">
+    <div>How were they taken?</div>
+    <div class="choice">
+      <button id="modeSeq"><svg width="52" height="26" viewBox="0 0 52 26"><rect x="1" y="1" width="30" height="20" rx="3" opacity=".4"/><rect x="11" y="3" width="30" height="20" rx="3" opacity=".7"/><rect x="21" y="5" width="30" height="20" rx="3"/></svg><b>In a row, same view</b><span class="small">Lines them up and looks for what moved. Most reliable.</span></button>
+      <button id="modeSep"><svg width="52" height="26" viewBox="0 0 52 26"><rect x="1" y="4" width="22" height="18" rx="3"/><rect x="29" y="4" width="22" height="18" rx="3"/></svg><b>Separate photos</b><span class="small">Looks for streaks in each photo on its own.</span></button>
     </div>
-    <div style="margin-top:20px;display:flex;gap:10px;justify-content:center"><button class="btn primary" id="chooseBtn">Choose files…</button><button class="btn ghost" id="dropClose">Cancel</button></div>
-    <div class="small" style="margin-top:12px">Don't open frames from your locked <b>test</b> days here.</div>
   </div>
+  <details style="margin-top:12px"><summary>Options</summary>
+    <div class="opts">
+      <label for="oTitle">Name</label><input id="oTitle" placeholder="optional">
+      <label for="oRole">Use my answers to</label><select id="oRole"><option value="auto">decide for me (photos: never train)</option><option value="train">train the model</option><option value="check">check the model only</option></select>
+      <label for="oDark">Dark frame</label><select id="oDark"><option value="auto">automatic</option><option value="loo">median of the other frames</option><option value="seq">median of all frames</option><option value="none">none</option></select>
+    </div>
+    <div class="small">These apply to photos in a row and camera frames. Single photos never train the model.</div>
+  </details>
+  <p class="small" style="margin-bottom:0">Photos stay on this computer. Don't open your locked test days.</p>
 </div>
-<input type="file" id="fileIn" multiple class="hidden" accept=".fits,.fit,.fts,.gz,.tif,.tiff,.png,.jpg,.jpeg">
-<div id="toasts"></div>
-<div class="tip hidden" id="tip"></div>
-
+<input type="file" id="fileIn" multiple class="hidden" accept=".jpg,.jpeg,.png,.heic,.heif,.webp,.tif,.tiff,.fits,.fit,.fts,.gz,image/*">
+<div id="toasts" role="status"></div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const S = {list: [], dataset: 'all', filter: 'all', sid: null, obs: null, k: 0, view: 'image', item: 0, tab: 'item',
-  ov: {boxes: true, trails: true, others: true, heat: false, misses: true, info: true}, playing: false, timer: null,
-  vt: {s: 1, ox: 0, oy: 0}, imgs: {}, ver: 0, split: 0.5, thr: 0.35, state: null, summary: null, tool: 'select',
-  drawing: null, lastStatus: null, pipe: null, pipeImgs: {}, pipeSel: -1, pipeL: {raw: 0, cal: 0, diff: 0, heat: 0},
-  sweepY: null, stage: -1};
+const S = {list: [], set: 'all', hideDone: false, sid: null, obs: null, k: 0, view: 'image', item: 0,
+  ov: {boxes: true, trails: true, heat: false}, playing: false, timer: null, vt: {s: 1, ox: 0, oy: 0}, fitted: true,
+  imgs: {}, ver: 0, split: 0.5, thr: 0.35, state: null, summary: null, tool: 'select', drawing: null, lastStatus: null,
+  pipe: null, pipeImgs: {}, pipeSel: -1, pipeL: {raw: 0, cal: 0, diff: 0, heat: 0}, sweepY: null, stage: -1, undo: null, files: null};
 const anim = {token: 0, skip: false};
 const cv = $('view'), ctx = cv.getContext('2d');
 const TEAL = '#5eead4', AMBER = '#f5b742', RED = '#f87171', GREEN = '#34d399', MAG = '#f472b6';
+const MAX_ZOOM = 40, CONFIRM = 3;                     // screen px per image px; frames the pipeline needs to confirm
 
 // ------------------------------------------------------------------ utilities
 async function api(path, body, isForm) {
@@ -495,408 +406,396 @@ async function api(path, body, isForm) {
   if (!r.ok || j.error) throw new Error(j.error || r.statusText);
   return j;
 }
-function toast(msg, kind, ms) { const d = document.createElement('div'); d.className = 'toast ' + (kind || ''); d.textContent = msg;
+function toast(msg, kind, ms, action) { const d = document.createElement('div'); d.className = 'toast ' + (kind || ''); d.textContent = msg;
+  if (action) { const b = document.createElement('button'); b.textContent = action[0]; b.style.fontWeight = 650; b.onclick = () => { d.remove(); action[1](); }; d.appendChild(b); }
   $('toasts').appendChild(d); setTimeout(() => d.remove(), ms || 4200); }
 const fmt = (v, d = 2) => v == null || !isFinite(v) ? '–' : Number(v).toFixed(d);
-const pad2 = n => String(n).padStart(2, '0');
 function loadImg(src) { return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
 function loading(on, txt) { $('loading').classList.toggle('hidden', !on); if (txt) $('loadTxt').textContent = txt; }
 
-// ------------------------------------------------------------------ queue
+// ------------------------------------------------------------------ list
+const isMine = o => o.source !== 'Simulated';
+const inSet = o => S.set === 'all' || (S.set === 'mine' ? isMine(o) : !isMine(o));
+const visibleList = () => S.list.filter(o => inSet(o) && !(S.hideDone && o.status === 'done' && o.sid !== S.sid));
 async function refreshList() {
-  try { const j = await api('/api/observations'); S.list = j.items; S.practice = j.practice; renderQueue(); } catch (e) { toast(e.message, 'bad'); }
+  try { const j = await api('/api/observations'); S.list = j.items; renderQueue(); } catch (e) { toast(e.message, 'bad'); }
 }
-function visibleList() {
-  return S.list.filter(o => (S.dataset === 'all' || (S.dataset === 'Simulated' ? o.source === 'Simulated' : o.source !== 'Simulated'))
-    && (S.filter === 'all' || (S.filter === 'todo' && o.status !== 'done') || (S.filter === 'flag' && o.flagged)));
+function subText(o) {
+  if (!o.analysed) return ['Waiting', ''];
+  if (!o.n_items) return o.state === 'inconclusive' ? ['Inconclusive', 'look'] : o.state === 'partial' ? ['Partly checked', 'look'] : ['Nothing found', ''];
+  const left = o.n_items - o.decided;
+  return left ? [`${left} to review`, 'todo'] : ['Done', ''];
 }
 function renderQueue() {
-  const box = $('queue'); box.innerHTML = '';
-  const vis = visibleList();
-  const scope = S.list.filter(o => S.dataset === 'all' || (S.dataset === 'Simulated' ? o.source === 'Simulated' : o.source !== 'Simulated'));
-  $('qcount').textContent = `${scope.filter(o => o.status === 'done').length} / ${scope.length}`;
-  if (!vis.length) {
-    box.innerHTML = `<div class="empty">${S.dataset === 'real' ? 'No data of yours yet. Use <b>Open data</b> below, or drop FITS frames anywhere.' : 'Nothing here with this filter.'}</div>`;
-    return;
-  }
+  const box = $('queue'), vis = visibleList(), scope = S.list.filter(inSet), y = box.scrollTop;
+  $('qcount').textContent = scope.length ? `${scope.filter(o => o.status === 'done').length} of ${scope.length} done` + (scope.some(o => o.state === 'inconclusive') ? ` · ${scope.filter(o => o.state === 'inconclusive').length} inconclusive` : '') : '';
+  box.innerHTML = '';
+  if (!vis.length) box.innerHTML = `<div class="empty">${S.set === 'mine' && !scope.length ? 'No photos yet. Upload some, or drop them anywhere on this page.' : 'Nothing left here.'}</div>`;
   for (const o of vis) {
-    const d = document.createElement('div'); d.className = 'obs' + (o.sid === S.sid ? ' sel' : '');
-    const flag = o.flagged, sub = o.analysed ? (o.n_items ? (o.n_items === 1 ? '1 candidate' : `${o.n_items} candidates`) : 'No candidates') : 'Not analysed yet';
-    const subtxt = flag ? (o.n_items ? 'Candidate + flag' : 'Quality flag') : sub;
-    d.innerHTML = `<div class="th" style="background-image:url('/api/img/${o.sid}/thumb/0.png')"></div>
-      <div style="min-width:0"><div class="nm">${esc(o.name)}</div><div class="sub ${flag ? 'flag' : ''}" title="${esc(o.title || '')}">${esc(subtxt)}</div></div>
-      <div class="st ${o.status === 'done' ? 'done' : o.status === 'partial' ? 'partial' : ''}" title="${o.decided}/${o.n_items} decided"></div>`;
+    const d = document.createElement('button'), [txt, cls] = subText(o); d.className = 'obs' + (o.sid === S.sid ? ' sel' : '');
+    d.innerHTML = `<span class="th" style="background-image:url('/api/img/${o.sid}/thumb/${o.cover}.png')"></span>
+      <span style="min-width:0"><span class="nm" title="${esc(o.name)}">${esc(o.name)}</span><span class="sub ${cls}">${txt}${o.flagged ? ' <span class="look" title="Quality warning">⚠</span>' : ''}</span></span>
+      ${o.status === 'done' ? '<svg class="tick" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : ''}`;
     d.onclick = () => openObs(o.sid);
     box.appendChild(d);
   }
+  box.scrollTop = y;
 }
-function moveObs(d) { const v = visibleList(); if (!v.length) return; let i = v.findIndex(o => o.sid === S.sid); i = Math.max(0, Math.min(v.length - 1, i + d)); openObs(v[i].sid); }
+function setSet(s) { S.set = s; document.querySelectorAll('#sets button').forEach(b => b.classList.toggle('on', b.dataset.s === s)); renderQueue(); }
+function moveObs(d) { const v = visibleList(); if (!v.length) return; const i = v.findIndex(o => o.sid === S.sid); const n = Math.max(0, Math.min(v.length - 1, i + d)); if (v[n].sid !== S.sid) openObs(v[n].sid); }
 
 // ------------------------------------------------------------------ observation
-async function openObs(sid, force) {
-  stopPlay(); anim.token++;
-  S.sid = sid; S.item = 0; S.tab = 'item'; S.pipe = null; S.pipeSel = -1; $('pcard').classList.add('hidden');
+async function openObs(sid) {
+  stopPlay(); anim.token++; setTool('select');
+  Object.assign(S, {sid, item: 0, pipe: null, pipeSel: -1, lastDiag: null}); $('pcard').classList.add('hidden');
   renderQueue();
   const o = S.list.find(x => x.sid === sid);
-  $('crumbName').textContent = o ? o.name : '…'; $('crumbTitle').textContent = o && o.title ? '· ' + o.title : '';
-  loading(true, o && o.analysed ? 'Loading…' : 'Running the pipeline on every frame…');
-  try {
-    const j = await api('/api/observe', {sid, force: !!force});
-    if (S.sid !== sid) return;
-    setObs(j);
-  } catch (e) { toast(e.message, 'bad', 7000); loading(false); }
+  $('titleName').textContent = o ? o.name : '…'; $('titleSub').textContent = '';
+  loading(true, o && o.analysed ? 'Loading…' : 'Looking for objects…');
+  try { const j = await api('/api/observe', {sid}); if (S.sid === sid) setObs(j); }
+  catch (e) { if (S.sid === sid) { toast(e.message, 'bad', 7000); loading(false); } }
 }
 function setObs(j) {
-  const keepK = S.obs && S.obs.sid === j.sid ? S.k : null;
-  S.obs = j; S.ver++; S.imgs = {};
-  const first = j.items.length ? j.items[0].frames[Math.floor(j.items[0].frames.length / 2)] : Math.min(1, j.frames.length - 1);
-  S.k = keepK != null ? keepK : first;
+  const same = S.obs && S.obs.sid === j.sid, it0 = j.items[0];
+  S.obs = j; S.ver++; S.imgs = {}; S.item = Math.min(S.item, Math.max(0, j.items.length - 1));
+  if (!same) { S.k = j.single ? 1 : it0 ? it0.frames[Math.floor(it0.frames.length / 2)] : Math.min(1, j.frames.length - 1);
+    const un = j.items.findIndex(i => !i.decision); if (un > 0) { S.item = un; S.k = j.items[un].frames[0]; } }
   syncSettings();
-  $('crumbName').textContent = j.name; $('crumbTitle').textContent = j.title ? '· ' + j.title : '';
-  const real = j.source !== 'Simulated';
-  $('srcPill').className = 'pill ' + (real ? 'real' : 'sim'); $('srcTxt').textContent = j.source;
-  $('scrub').max = j.frames.length - 1; $('fTot').textContent = pad2(j.frames.length);
-  $('stripInfo').textContent = `1–${j.frames.length} of ${j.frames.length}`;
-  $('legendNote').textContent = j.dark && j.dark !== 'none' ? `dark: ${j.dark}` : '';
-  renderStrip(); renderReview(); fit(); goFrame(S.k, true); loading(false);
-  const o = S.list.find(x => x.sid === j.sid); if (o) Object.assign(o, {analysed: true, n_items: j.items.length, flagged: j.flagged, status: j.status, decided: j.decided});
-  renderQueue();
-  if (j.note) toast(j.note, '', 6000);
+  $('titleName').textContent = j.name;
+  const kind = j.source === 'Simulated' ? 'Practice' : j.single ? 'Single photo' : `${j.frames.length} ${j.source === 'Photo' ? 'photos' : 'frames'}`;
+  $('titleSub').textContent = kind + (j.size0 && j.size0[0] !== j.w ? ` · analysed at ${j.w} × ${j.h} px` : ` · ${j.w} × ${j.h} px`);
+  $('film').classList.toggle('hidden', !!j.single);
+  document.querySelector('#views [data-v=compare]').classList.toggle('hidden', !!j.single);
+  document.querySelector('#views [data-v=diff]').textContent = j.single ? 'Background removed' : 'Difference';
+  if (j.single && S.view === 'compare') setView('image');
+  updateRow(j); renderStrip(); renderReview(); resize(!same); goFrame(S.k); loading(false);
 }
-function curItem() { return S.obs && S.obs.items[S.item]; }
-function memberAt(it, k) { return it ? it.detail.find(m => m.k === k) : null; }
+function updateRow(j) { const o = S.list.find(x => x.sid === j.sid);
+  if (o) for (const key of ['analysed', 'n_items', 'flagged', 'status', 'decided', 'state']) o[key] = j[key]; renderQueue(); }
+const curItem = () => S.obs && S.obs.items[S.item];
+const memberAt = (it, k) => it ? it.detail.find(m => m.k === k) : null;
+const firstK = () => S.obs && S.obs.single ? 1 : 0;
 
 // ------------------------------------------------------------------ frames + player
 function img(kind, k) {
-  const key = `${S.obs.sid}:${S.ver}:${kind}${k}`, cache = S.imgs;
+  const key = kind + k, cache = S.imgs;
   if (!(key in cache)) { cache[key] = null; loadImg(`/api/img/${S.obs.sid}/${kind}/${k}.png?v=${S.ver}`).then(im => { if (im && S.imgs === cache) { cache[key] = im; draw(); } }); }
   return cache[key];
 }
-function prefetch(k) { if (!S.obs) return; for (const kk of [k + 1, k + 2]) if (kk < S.obs.frames.length) { img('raw', kk); if (kk) img('diff', kk); } }
 function goFrame(k, quiet) {
   if (!S.obs) return;
-  k = Math.max(0, Math.min(S.obs.frames.length - 1, k)); S.k = k;
-  $('scrub').value = k; $('scrub').style.setProperty('--pct', (100 * k / Math.max(1, S.obs.frames.length - 1)) + '%');
-  $('fNow').textContent = pad2(k + 1);
-  document.querySelectorAll('.fr').forEach(e => e.classList.toggle('sel', +e.dataset.k === k));
-  const f = S.obs.frames[k];
-  $('expChip').textContent = f.exp != null ? `${Number(f.exp).toFixed(2)} s` : (f.t ? f.t.replace('T', ' ').slice(0, 19) : f.name);
-  $('frameChip').textContent = `Frame ${pad2(k + 1)}`;
-  $('dims').textContent = `${S.obs.w} × ${S.obs.h} px`;
-  const q = f.quality || [];
-  $('qBadge').classList.toggle('hidden', !q.length || !S.ov.info); $('qBadge').textContent = q.map(x => x.kind).join(' · ');
-  ['expChip', 'frameChip', 'dims'].forEach(id => $(id).classList.toggle('hidden', !S.ov.info || (id === 'frameChip' && S.view === 'pipeline')));
+  k = Math.max(firstK(), Math.min(S.obs.frames.length - 1, k)); S.k = k;
+  const el = $('frames').children[k];
+  document.querySelectorAll('.fr').forEach(e => e.classList.toggle('sel', e === el));
+  if (el) { const b = $('frames'); if (el.offsetLeft < b.scrollLeft + b.offsetLeft || el.offsetLeft + el.offsetWidth > b.scrollLeft + b.offsetLeft + b.clientWidth) b.scrollLeft = el.offsetLeft - b.offsetLeft - b.clientWidth / 2; }
+  const q = S.obs.frames[k].quality || [];
+  $('info').textContent = [S.obs.single ? '' : `${k + 1} / ${S.obs.frames.length}`, ...q.map(x => x.kind)].filter(Boolean).join(' · ');
+  $('info').classList.toggle('hidden', !$('info').textContent || S.view === 'pipeline');
   if (S.view === 'pipeline' && !quiet) loadPipe(); else draw();
   renderBars(); updateCut();
-  prefetch(k);
+  if (S.k + 1 < S.obs.frames.length) img(S.view === 'diff' ? 'diff' : 'raw', S.k + 1);          // next one ready
 }
 function renderStrip() {
-  const box = $('frames'); box.innerHTML = '';
-  const it = curItem();
+  const box = $('frames'), it = curItem(); box.innerHTML = '';
+  if (S.obs.single) return;
   S.obs.frames.forEach((f, k) => {
-    const d = document.createElement('div'); d.className = 'fr' + (k === S.k ? ' sel' : ''); d.dataset.k = k;
-    d.style.backgroundImage = `url('/api/img/${S.obs.sid}/thumb/${k}.png?v=${S.ver}')`;
-    let h = `<span class="n">${pad2(k + 1)}</span>`;
-    if (f.quality && f.quality.length) h += `<span class="q" title="${esc(f.quality.map(q => q.kind).join(', '))}"></span>`;
-    const m = memberAt(it, k);
-    if (m) h += `<span class="m" style="left:${100 * m.x / S.obs.w}%;top:${100 * m.y / S.obs.h}%"></span>`;
-    d.innerHTML = h; d.onclick = () => { stopPlay(); goFrame(k); };
+    const d = document.createElement('button'), m = memberAt(it, k); d.className = 'fr' + (k === S.k ? ' sel' : ''); d.title = f.name;
+    d.style.backgroundImage = `url('/api/img/${S.obs.sid}/thumb/${k}.png')`;
+    d.innerHTML = `<span class="n">${k + 1}</span>` + (f.quality.length ? `<span class="q" title="${esc(f.quality.map(q => q.kind).join(', '))}"></span>` : '')
+      + (m ? `<span class="m" style="left:${100 * m.x / S.obs.w}%;top:${100 * m.y / S.obs.h}%"></span>` : '');
+    d.onclick = () => { stopPlay(); goFrame(k); };
     box.appendChild(d);
   });
 }
 function play() {
-  if (!S.obs) return;
+  if (!S.obs || S.obs.single) return;
   if (S.playing) return stopPlay();
-  S.playing = true; $('playIco').innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
   if (S.view === 'pipeline') setView('image');
-  const step = () => { if (!S.playing) return; goFrame(S.k + 1 >= S.obs.frames.length ? 0 : S.k + 1, true);
-    S.timer = setTimeout(step, 500 / parseFloat($('speed').value)); };
+  S.playing = true; $('playIco').innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+  const step = () => { if (!S.playing) return; goFrame(S.k + 1 >= S.obs.frames.length ? 0 : S.k + 1, true); S.timer = setTimeout(step, 500 / parseFloat($('speed').value)); };
   step();
 }
-function stopPlay() { S.playing = false; clearTimeout(S.timer); $('playIco').innerHTML = '<path d="M7 4.5v15l13-7.5-13-7.5Z"/>'; }
+function stopPlay() { S.playing = false; clearTimeout(S.timer); $('playIco').innerHTML = '<path d="M7 4.5v15l13-7.5Z"/>'; }
 
-// ------------------------------------------------------------------ view transform + drawing
-function fit() {
-  const r = cv.getBoundingClientRect(); if (!S.obs || !r.width) return;
-  const s = Math.min(r.width / S.obs.w, r.height / S.obs.h);
-  S.vt = {s, ox: (r.width - S.obs.w * s) / 2, oy: (r.height - S.obs.h * s) / 2}; draw();
+// ------------------------------------------------------------------ view transform.  Every pan, zoom and resize ends in setVT,
+// which keeps the image in the window: never smaller than "fit", and no edge can be dragged past the window's edge.
+const box = () => cv.getBoundingClientRect();
+const fitScale = r => Math.min(r.width / S.obs.w, r.height / S.obs.h);
+function setVT(s, ox, oy) {
+  const r = box(); if (!S.obs || !r.width) return;
+  const f = fitScale(r); s = Math.min(Math.max(s, f), Math.max(f, MAX_ZOOM));
+  const cap = (o, size, win) => size <= win ? (win - size) / 2 : Math.min(0, Math.max(win - size, o));
+  S.vt = {s, ox: cap(ox, S.obs.w * s, r.width), oy: cap(oy, S.obs.h * s, r.height)};
+  S.fitted = s <= f * 1.001;
+  $('zoomPct').textContent = S.fitted ? 'Fit' : Math.round(100 * s) + '%'; $('zOut').disabled = S.fitted;
+  draw();
 }
-function zoomTo(x, y, z) {
-  const r = cv.getBoundingClientRect(); const s = Math.min(Math.max(z, 0.05), 40);
-  S.vt = {s, ox: r.width / 2 - (x + 0.5) * s, oy: r.height / 2 - (y + 0.5) * s}; draw();
+const fit = () => setVT(0, 0, 0);
+function zoomAt(f, mx, my) { const v = S.vt, r = box(); if (!S.obs) return;
+  const lo = fitScale(r), s = Math.min(Math.max(v.s * f, lo), Math.max(lo, MAX_ZOOM)); setVT(s, mx - (mx - v.ox) * s / v.s, my - (my - v.oy) * s / v.s); }
+const zoomMid = f => { const r = box(); zoomAt(f, r.width / 2, r.height / 2); };
+function zoomToItem() {
+  const it = curItem(), m = it && (memberAt(it, S.k) || it.detail[0]); if (!m) return fit();
+  const r = box(), L = it.span ? Math.hypot(it.span[2] - it.span[0], it.span[3] - it.span[1]) : m.length;
+  const c = it.span ? [(it.span[0] + it.span[2]) / 2, (it.span[1] + it.span[3]) / 2] : [m.x, m.y];
+  const s = Math.min(8, 0.6 * Math.min(r.width, r.height) / Math.max(60, L)); setVT(s, r.width / 2 - c[0] * s, r.height / 2 - c[1] * s);
 }
 const toScr = (x, y) => [S.vt.ox + (x + 0.5) * S.vt.s, S.vt.oy + (y + 0.5) * S.vt.s];
-const toImg = (sx, sy) => [(sx - S.vt.ox) / S.vt.s - 0.5, (sy - S.vt.oy) / S.vt.s - 0.5];
-function resize() { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
-  cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); ctx.setTransform(d, 0, 0, d, 0, 0); fit(); }
+const toImg = (sx, sy) => [Math.min(S.obs.w - 1, Math.max(0, (sx - S.vt.ox) / S.vt.s - 0.5)), Math.min(S.obs.h - 1, Math.max(0, (sy - S.vt.oy) / S.vt.s - 0.5))];
+function resize(refit) {
+  const r = box(), d = window.devicePixelRatio || 1, W = Math.round(r.width * d), H = Math.round(r.height * d);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; ctx.setTransform(d, 0, 0, d, 0, 0); }
+  if (S.fitted || refit === true) fit(); else setVT(S.vt.s, S.vt.ox, S.vt.oy);
+}
 
-function draw() {
-  const r = cv.getBoundingClientRect(); ctx.clearRect(0, 0, r.width, r.height);
+// ------------------------------------------------------------------ drawing (at most once per screen refresh)
+let raf = 0;
+function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); }
+function paint() {
+  const r = box(); ctx.clearRect(0, 0, r.width, r.height);
   $('nodiff').classList.add('hidden');
   if (!S.obs) return;
   if (S.view === 'pipeline') return drawPipe();
   const {w, h} = S.obs, v = S.vt, W = w * v.s, H = h * v.s;
-  ctx.imageSmoothingEnabled = v.s < 2;
+  ctx.imageSmoothingEnabled = v.s < 2; ctx.imageSmoothingQuality = 'high';
   if (S.view === 'compare') {
-    if (S.k === 0) { noDiff('The first frame has nothing before it to compare with.'); return; }
+    if (S.k === 0) return noDiff('The first frame has nothing before it to compare with.');
     const a = img('raw', S.k), b = img('raw', S.k - 1), sx = v.ox + W * S.split;
     if (a) { ctx.save(); ctx.beginPath(); ctx.rect(v.ox, v.oy, W * S.split, H); ctx.clip(); ctx.drawImage(a, v.ox, v.oy, W, H); ctx.restore(); }
     if (b) { ctx.save(); ctx.beginPath(); ctx.rect(sx, v.oy, W * (1 - S.split), H); ctx.clip(); ctx.drawImage(b, v.ox, v.oy, W, H); ctx.restore(); }
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, Math.max(v.oy, 0)); ctx.lineTo(sx, Math.min(v.oy + H, r.height)); ctx.stroke();
-    const cy = Math.min(Math.max(r.height / 2, v.oy + 20), v.oy + H - 20);
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx, cy, 13, 0, 7); ctx.fill();
-    ctx.fillStyle = '#111'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('⟷', sx, cy + 4); ctx.textAlign = 'left';
-    const ty = Math.min(v.oy + H, r.height) - 62;
-    tag(`This frame · ${pad2(S.k + 1)}`, Math.max(sx - 150, Math.max(v.ox, 0) + 8), ty, 'rgba(10,12,16,.78)', '#e9ebef');
-    tag(`Previous · ${pad2(S.k)}`, Math.min(sx + 10, Math.min(v.ox + W, r.width) - 120), ty, 'rgba(10,12,16,.78)', '#e9ebef');
-  } else if (S.view === 'diff') {
-    if (S.k === 0) { noDiff('The first frame has no difference image: pick frame 2 or later.'); return; }
-    const d = img('diff', S.k); if (d) ctx.drawImage(d, v.ox, v.oy, W, H);
+    ctx.fillStyle = '#fff'; ctx.fillRect(sx - 1, Math.max(v.oy, 0), 2, Math.min(H, r.height)); ctx.beginPath(); ctx.arc(sx, r.height / 2, 13, 0, 7); ctx.fill();
+    ctx.fillStyle = '#111'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('⟷', sx, r.height / 2 + 4); ctx.textAlign = 'left';
+    const ty = Math.max(v.oy, 0) + 26;
+    tag(`Now (${S.k + 1})`, Math.max(sx - 90, 8), ty, 'rgba(10,12,16,.78)', '#e9ebef'); tag(`Before (${S.k})`, Math.min(sx + 10, r.width - 100), ty, 'rgba(10,12,16,.78)', '#e9ebef');
   } else {
-    const a = img('raw', S.k); if (a) ctx.drawImage(a, v.ox, v.oy, W, H);
+    if (S.view === 'diff' && S.k === 0) return noDiff('The first frame has nothing before it to subtract. Pick frame 2 or later.');
+    const a = img(S.view === 'diff' ? 'diff' : 'raw', S.k); if (a) ctx.drawImage(a, v.ox, v.oy, W, H);
   }
   if (S.ov.heat && S.k > 0) { const hm = img('heat', S.k); if (hm) { ctx.imageSmoothingEnabled = true; ctx.globalAlpha = .85; ctx.drawImage(hm, v.ox, v.oy, W, H); ctx.globalAlpha = 1; } }
   if (S.view !== 'compare') drawItems();
-  if (S.ov.misses) for (const m of (S.obs.misses[S.k] || [])) seg(m.seg, MAG, 2.5, [7, 5]);
+  for (const m of (S.obs.misses[S.k] || [])) seg(m.seg, MAG, 2.5, [7, 5]);
   if (S.drawing) seg(S.drawing, MAG, 2.5, []);
 }
 function noDiff(t) { $('nodiff').textContent = t; $('nodiff').classList.remove('hidden'); }
 function seg(s, col, w, dash) { const [a, b] = toScr(s[0], s[1]), [c, d] = toScr(s[2], s[3]);
   ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); ctx.setLineDash([]); }
-function tag(t, x, y, bg, fg) {
-  ctx.font = '600 12.5px Inter,system-ui'; const tw = ctx.measureText(t).width;
-  ctx.fillStyle = bg; rrect(x, y - 15, tw + 16, 23, 6); ctx.fill(); ctx.fillStyle = fg; ctx.fillText(t, x + 8, y + 1);
-}
 function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-function brackets(x, y, half, col, lw) {
-  const c = Math.max(6, half * 0.42); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.beginPath();
-  for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const px = x + sx * half, py = y + sy * half; ctx.moveTo(px, py); ctx.lineTo(px - sx * c, py); ctx.moveTo(px, py); ctx.lineTo(px, py - sy * c); }
-  ctx.stroke(); ctx.lineCap = 'butt';
+function tag(t, x, y, bg, fg) { ctx.font = '600 12.5px system-ui'; const tw = ctx.measureText(t).width; ctx.fillStyle = bg; rrect(x, y - 15, tw + 16, 22, 6); ctx.fill(); ctx.fillStyle = fg; ctx.fillText(t, x + 8, y); return tw + 16; }
+const ends = c => { const dx = Math.cos(c.angle) * c.length / 2, dy = Math.sin(c.angle) * c.length / 2; return [c.x - dx, c.y - dy, c.x + dx, c.y + dy]; };
+function outline(s, pad, col, lw) {                    // a capsule around the object, along its direction
+  const [x1, y1] = toScr(s[0], s[1]), [x2, y2] = toScr(s[2], s[3]), L = Math.hypot(x2 - x1, y2 - y1);
+  ctx.save(); ctx.translate(x1, y1); ctx.rotate(Math.atan2(y2 - y1, x2 - x1)); ctx.strokeStyle = col; ctx.lineWidth = lw; rrect(-pad, -pad, L + 2 * pad, 2 * pad, pad); ctx.stroke(); ctx.restore();
 }
+function segDist(mx, my, s) { const [a, b] = toScr(s[0], s[1]), [c, d] = toScr(s[2], s[3]), L2 = (c - a) ** 2 + (d - b) ** 2;
+  const t = L2 ? Math.max(0, Math.min(1, ((mx - a) * (c - a) + (my - b) * (d - b)) / L2)) : 0; return Math.hypot(mx - a - t * (c - a), my - b - t * (d - b)); }
+const shape = (it, m) => it.span || ends(m);
 function drawItems() {
-  const items = S.obs.items, sel = curItem();
-  if (S.ov.others && S.ov.boxes) for (const it of items) { if (it === sel) continue; const m = memberAt(it, S.k); if (!m) continue;
-    const [x, y] = toScr(m.x, m.y), half = Math.min(70, Math.max(10, (m.length * S.vt.s) / 2 + 6));
-    brackets(x, y, half, it.decision === 'dismiss' ? 'rgba(248,113,113,.55)' : 'rgba(233,235,239,.45)', 1.4); }
-  if (!sel) return;
+  const sel = curItem(); if (!sel || !S.ov.boxes) return;
+  for (const it of S.obs.items) { const m = it !== sel && memberAt(it, S.k); if (m) outline(shape(it, m), 11, it.decision === 'dismiss' ? 'rgba(248,113,113,.6)' : it.decision === 'escalate' ? 'rgba(94,234,212,.55)' : 'rgba(233,235,239,.6)', 1.4); }
   if (S.ov.trails) {
-    const pts = sel.detail.filter(m => m.k <= S.k).map(m => toScr(m.x, m.y));
-    if (pts.length > 1) { ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(94,234,212,.75)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(...pts[0]); pts.slice(1).forEach(p => ctx.lineTo(...p)); ctx.stroke(); ctx.setLineDash([]); }
-    for (const p of pts.slice(0, -1)) { ctx.fillStyle = TEAL; ctx.beginPath(); ctx.arc(p[0], p[1], 3.2, 0, 7); ctx.fill(); }
+    const pts = sel.detail.map(m => toScr(m.x, m.y));
+    if (pts.length > 1) { ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(94,234,212,.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.stroke(); ctx.setLineDash([]); }
+    sel.detail.forEach((m, i) => { if (m.k !== S.k) { ctx.fillStyle = 'rgba(94,234,212,.8)'; ctx.beginPath(); ctx.arc(pts[i][0], pts[i][1], 2.8, 0, 7); ctx.fill(); } });
   }
-  const m = memberAt(sel, S.k);
-  if (m && S.ov.boxes) {
-    const [x, y] = toScr(m.x, m.y), half = Math.min(90, Math.max(16, (m.length * S.vt.s) / 2 + 10));
-    brackets(x, y, half, TEAL, 2.2);
-    const label = `Candidate ${sel.n}`; ctx.font = '600 12.5px Inter,system-ui'; const tw = ctx.measureText(label).width;
-    ctx.fillStyle = TEAL; rrect(x - tw / 2 - 8, y - half - 30, tw + 16, 22, 6); ctx.fill();
-    ctx.fillStyle = '#06261f'; ctx.fillText(label, x - tw / 2, y - half - 15);
-  } else if (!m && S.ov.boxes) {
-    // the item is not in this frame: show where it will be / was, faintly
-    const near = sel.detail.reduce((a, b) => Math.abs(b.k - S.k) < Math.abs(a.k - S.k) ? b : a);
-    const [x, y] = toScr(near.x, near.y); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(94,234,212,.45)'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(x, y, 16, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-  }
+  const m = memberAt(sel, S.k); if (!m) return;
+  const s = shape(sel, m), a = toScr(s[0], s[1]), b = toScr(s[2], s[3]), top = a[1] < b[1] ? a : b, r = box();
+  outline(s, 15, TEAL, 2.2);
+  tag(String(sel.n), Math.min(Math.max(top[0] - 12, 4), r.width - 34), top[1] - 24 < 18 ? top[1] + 36 : top[1] - 24, TEAL, '#06261f');
 }
 
-// ------------------------------------------------------------------ pan / zoom / click / miss tool
-let drag = null;
-cv.addEventListener('wheel', e => { e.preventDefault(); if (!S.obs) return;
-  const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, f = Math.exp(-e.deltaY * 0.0015);
-  const ns = Math.min(Math.max(S.vt.s * f, 0.05), 40);
-  S.vt.ox = mx - (mx - S.vt.ox) * ns / S.vt.s; S.vt.oy = my - (my - S.vt.oy) * ns / S.vt.s; S.vt.s = ns; draw(); }, {passive: false});
-cv.addEventListener('mousedown', e => { if (!S.obs) return; const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-  if (S.tool === 'miss') { const [x, y] = toImg(mx, my); S.drawing = [x, y, x, y]; draw(); return; }
-  if (S.view === 'compare') { const sx = S.vt.ox + S.obs.w * S.vt.s * S.split; if (Math.abs(mx - sx) < 18) { drag = {split: true}; return; } }
+// ------------------------------------------------------------------ mouse, trackpad, touch
+let drag = null; const ptrs = new Map();
+cv.addEventListener('wheel', e => { e.preventDefault(); if (!S.obs) return; const r = box(); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top); }, {passive: false});
+const at = e => { const r = box(); return [e.clientX - r.left, e.clientY - r.top]; };
+cv.addEventListener('pointerdown', e => {
+  if (!S.obs || e.button) return; cv.setPointerCapture(e.pointerId); const [mx, my] = at(e); ptrs.set(e.pointerId, [mx, my]);
+  if (ptrs.size === 2) { S.drawing = null; const [p, q] = [...ptrs.values()]; drag = {pinch: Math.hypot(p[0] - q[0], p[1] - q[1])}; return; }
+  if (S.tool === 'miss') { const p = toImg(mx, my); S.drawing = [...p, ...p]; return; }
+  if (S.view === 'compare' && Math.abs(mx - S.vt.ox - S.obs.w * S.vt.s * S.split) < 18) { drag = {split: true}; return; }
   drag = {x: mx, y: my, ox: S.vt.ox, oy: S.vt.oy, moved: false}; });
-window.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-  if (S.drawing) { const [x, y] = toImg(mx, my); S.drawing[2] = x; S.drawing[3] = y; draw(); return; }
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return; const [mx, my] = at(e); ptrs.set(e.pointerId, [mx, my]);
+  if (S.drawing) { const p = toImg(mx, my); S.drawing[2] = p[0]; S.drawing[3] = p[1]; return draw(); }
   if (!drag) return;
-  if (drag.split) { S.split = Math.min(0.98, Math.max(0.02, (mx - S.vt.ox) / (S.obs.w * S.vt.s))); draw(); return; }
-  const dx = mx - drag.x, dy = my - drag.y;
-  if (Math.abs(dx) + Math.abs(dy) > 3) { drag.moved = true; cv.classList.add('pan'); }
-  if (drag.moved) { S.vt.ox = drag.ox + dx; S.vt.oy = drag.oy + dy; draw(); } });
-window.addEventListener('mouseup', e => {
-  if (S.drawing) { const s = S.drawing; S.drawing = null; if (Math.hypot(s[2] - s[0], s[3] - s[1]) >= 3) submitMiss(s); draw(); return; }
-  if (!drag) return; cv.classList.remove('pan');
-  if (!drag.split && !drag.moved) { const r = cv.getBoundingClientRect(); pick(e.clientX - r.left, e.clientY - r.top); }
-  drag = null; });
-cv.addEventListener('dblclick', fit);
+  if (drag.pinch) { if (ptrs.size < 2) return; const [p, q] = [...ptrs.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); zoomAt(d / drag.pinch, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); drag.pinch = d; return; }
+  if (drag.split) { S.split = Math.min(0.98, Math.max(0.02, (mx - S.vt.ox) / (S.obs.w * S.vt.s))); return draw(); }
+  if (Math.hypot(mx - drag.x, my - drag.y) > 3) { drag.moved = true; cv.classList.add('pan'); }
+  if (drag.moved) setVT(S.vt.s, drag.ox + mx - drag.x, drag.oy + my - drag.y); });
+function release(e) {
+  if (!ptrs.delete(e.pointerId)) return; cv.classList.remove('pan'); const [mx, my] = at(e), d = drag; if (!ptrs.size) drag = null;
+  if (S.drawing) { const s = S.drawing; S.drawing = null; if (e.type === 'pointerup' && Math.hypot(s[2] - s[0], s[3] - s[1]) >= 3) submitMiss(s); return draw(); }
+  if (e.type === 'pointerup' && d && !d.split && !d.pinch && !d.moved) pick(mx, my);
+}
+cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
+cv.addEventListener('dblclick', e => { if (S.tool === 'miss') return; const [mx, my] = at(e); S.fitted ? zoomAt(3, mx, my) : fit(); });
 function pick(mx, my) {
   if (S.view === 'pipeline') return pipePick(mx, my);
   let best = -1, bd = 24;
-  S.obs.items.forEach((it, n) => { const m = memberAt(it, S.k); if (!m) return; const [x, y] = toScr(m.x, m.y); const d = Math.hypot(mx - x, my - y) - (m.length * S.vt.s) / 2;
-    if (d < bd) { bd = d; best = n; } });
+  S.obs.items.forEach((it, n) => { const m = memberAt(it, S.k), d = m ? segDist(mx, my, shape(it, m)) : 99; if (d < bd) { bd = d; best = n; } });
   if (best >= 0) selectItem(best);
 }
 function setTool(t) { S.tool = t; $('missBtn').classList.toggle('on', t === 'miss'); cv.classList.toggle('miss', t === 'miss');
-  if (t === 'miss') { if (S.view !== 'diff') setView('diff'); toast('Drag along the streak the pipeline missed (Esc to stop).', '', 3000); } }
+  if (t !== 'miss' || !S.obs) return; if (S.view === 'pipeline' || S.view === 'compare') setView('image'); if (S.k === 0) goFrame(1);
+  toast('Drag along the streak. Esc cancels.', '', 3500); }
 async function submitMiss(s) {
-  if (S.k === 0) { toast('Mark misses on frame 2 or later (they need a difference image).', 'bad'); return; }
+  if (S.k === 0) return toast('Pick frame 2 or later first: marking needs the frame before it.', 'bad');
+  const o = S.obs, k = S.k, mark = {seg: s}, list = o.misses[k] = o.misses[k] || [];
+  const drop = () => { o.misses[k] = o.misses[k].filter(m => m !== mark); S.lastDiag = null; renderReview(); draw(); };
+  list.push(mark); setTool('select'); draw();
   try {
-    const j = await api('/api/miss', {sid: S.obs.sid, k: S.k, seg: s});
-    (S.obs.misses[S.k] = S.obs.misses[S.k] || []).push({lid: j.lid, seg: s, diag: j.diag}); S.summary = j.summary;
-    renderReview(); draw(); toast('Miss saved as a real-object example.', 'good', 2500);
-    showMissDiag(j.diag); setTool('select'); refreshState();
-  } catch (e) { toast(e.message, 'bad'); }
+    const j = await api('/api/miss', {sid: o.sid, k, seg: s}); S.summary = j.summary;
+    if (S.obs === o) { S.lastDiag = j.diag; renderReview(); } refreshState(true);
+    toast('Saved as a real object.', 'good', 5000, ['Undo', () => api('/api/unmiss', {lid: j.lid}).then(drop).catch(e => toast(e.message, 'bad'))]);
+  } catch (e) { drop(); toast(e.message, 'bad'); }
 }
-function showMissDiag(t) { S.lastDiag = t; renderReview(); }
 
-// ------------------------------------------------------------------ review panel
-function itemTitle(it) { return `Candidate ${it.n}`; }
+// ------------------------------------------------------------------ review
+const ICON = {ok: '<svg class="good" width="17" height="17" viewBox="0 0 24 24" stroke-width="2.4"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  warn: '<svg class="look" width="17" height="17" viewBox="0 0 24 24" stroke-width="2.2"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>'};
+const pc = p => p == null ? '–' : Math.round(100 * p) + '%';
+function judge(it) {
+  // the verdict follows the pipeline's own rule: above the cutoff in CONFIRM frames
+  const checks = [], add = (ok, t) => checks.push([ok, t]), n = it.frames.length;
+  const flags = [...new Set(it.frames.flatMap(k => S.obs.frames[k].quality.map(q => q.kind)))];
+  const m = it.detail[0], px = v => Math.round(v).toLocaleString();
+  if (it.kind === 'photo') {
+    add(true, `Straight streak, ${px(Math.hypot(it.span[2] - it.span[0], it.span[3] - it.span[1]))} px long`);
+    add(false, 'Single photo: movement can’t be checked, and an aircraft or meteor looks the same');
+  } else if (it.kind === 'track') {
+    if (it.score != null) add(it.n_pass >= CONFIRM, `Above the cutoff in ${it.n_pass} of ${n} frames (${CONFIRM} needed)`);
+    const v = Math.hypot(it.pos.at(-1)[0] - it.pos[0][0], it.pos.at(-1)[1] - it.pos[0][1]) / Math.max(1, it.span_slots || it.frames.at(-1) - it.frames[0]);
+    add(n >= 3, n >= 3 ? `Moves in a straight line, ${px(v)} px per frame` : 'Only 2 frames: too few to confirm a straight path');
+  } else { add(false, 'Seen in 1 frame only: a very fast object, or a cosmic ray'); if (m.length >= 12) add(true, `Streak shape, ${px(m.length)} px long`); }
+  if (flags.length) add(false, `Frame quality: ${flags.join(', ').toLowerCase()}`); else add(true, 'Frame quality is good');
+  const sure = it.kind === 'photo' ? it.score >= Math.max(0.6, S.thr + 0.2) : it.kind === 'track' && it.n_pass >= CONFIRM;
+  const res = it.score == null ? ['No model score', 'look'] : it.score < S.thr ? ['Below the cutoff', 'bad'] : sure && !flags.length ? ['Likely real', 'good'] : ['Needs a closer look', 'look'];
+  return {text: res[0], cls: res[1], checks};
+}
+function notesHTML() {
+  const w = S.obs.frames.flatMap((f, k) => f.quality.map(q => ({...q, k}))), out = [];
+  if (S.obs.note) out.push(`<div class="note${/could not|slewing/i.test(S.obs.note) ? '' : ' info'}">${esc(S.obs.note)}</div>`);
+  const c = S.obs.check;
+  if (S.obs.items.length && c && c.reasons.length) out.push(`<div class="note"><b>Not everything could be checked.</b> ${esc(c.reasons.join(' '))}</div>`);
+  if (w.length) out.push(`<details class="note"><summary>${S.obs.single ? esc(w[0].kind) : `${new Set(w.map(x => x.k)).size} frames with quality warnings`}</summary>${w.map(x => `<button data-k="${x.k}">${S.obs.single ? '' : `<b>Frame ${x.k + 1}: ${esc(x.kind)}.</b> `}${esc(x.detail)}</button>`).join('')}</details>`);
+  return out.join('');
+}
+const listHTML = a => a && a.length ? `<ul style="margin:0 0 14px;padding-left:18px">${a.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
+function emptyHTML() {                                 // nothing to review: was it checked, or could it not be?
+  const o = S.obs, c = o.check || {state: 'clear', reasons: [], notes: []}, notes = c.notes.length ? `<p class="small">${esc(c.notes.join(' '))}</p>` : '';
+  const why = !o.checked ? `Nothing ${o.single ? 'streak-shaped ' : ''}stood out from the background.`
+    : `The model checked ${o.checked.toLocaleString()} ${o.checked === 1 ? 'candidate' : 'candidates'}. ` + (o.best_p == null ? '' : o.best_p < S.thr ? `The best scored ${pc(o.best_p)}, below your ${pc(S.thr)} cutoff.` : 'None of them lined up into a path.');
+  if (c.state === 'inconclusive') return `<h3 class="look">Inconclusive</h3><p>This couldn’t be checked properly, so finding nothing doesn’t mean the sky was empty.</p>${listHTML(c.reasons)}${notes}`;
+  if (c.state === 'partial') return `<h3>Nothing found in the good frames</h3><p>${c.usable.length} of ${c.n} comparisons could be used. ${why}</p>${listHTML(c.reasons)}${notes}`;
+  return `<h3>${o.single ? 'No streaks found' : 'Checked: no objects found'}</h3><p>${why}</p>${notes}`;
+}
 function renderReview() {
-  const tabs = $('rtabs'), body = $('rbody');
-  tabs.innerHTML = ''; body.innerHTML = '';
-  if (!S.obs) { $('leftTxt').textContent = ''; return; }
-  const items = S.obs.items, left = items.filter(it => !it.decision || it.decision === 'another_view').length;
-  $('leftTxt').textContent = items.length ? `${left} left` : '';
-  const warn = S.obs.frames.flatMap((f, k) => (f.quality || []).map(q => ({...q, k})));
-  const maxTabs = 3;
-  const show = items.length <= maxTabs ? items.map((_, i) => i) : windowIdx(items.length, S.item, maxTabs);
-  for (const n of show) { const it = items[n]; const b = document.createElement('button');
-    b.className = 'rtab' + (S.tab === 'item' && n === S.item ? ' on' : '');
-    const dc = it.decision === 'escalate' ? 'esc' : it.decision === 'dismiss' ? 'dis' : it.decision === 'another_view' ? 'alt' : '';
-    b.innerHTML = (dc ? `<span class="d ${dc}"></span>` : '') + esc(itemTitle(it)); b.onclick = () => selectItem(n); tabs.appendChild(b); }
-  if (items.length > maxTabs) { const b = document.createElement('button'); b.className = 'rtab more'; b.textContent = `${S.item + 1} of ${items.length}`; b.title = 'J / K to move'; tabs.appendChild(b); }
-  if (warn.length) { const b = document.createElement('button'); b.className = 'rtab' + (S.tab === 'warn' ? ' on' : '');
-    b.innerHTML = `Warning ${warn.length}`; b.onclick = () => { S.tab = 'warn'; renderReview(); }; tabs.appendChild(b); }
-  if (S.tab === 'warn') return renderWarnings(body, warn);
-  const it = curItem();
+  const body = $('rbody'), items = S.obs ? S.obs.items : [], it = curItem();
+  $('rTitle').textContent = it ? `Candidate ${S.item + 1} of ${items.length}` : 'Review';
+  for (const id of ['prevItem', 'nextItemBtn']) $(id).classList.toggle('hidden', items.length < 2);
+  $('prevItem').disabled = S.item <= 0; $('nextItemBtn').disabled = S.item >= items.length - 1;
+  $('dots').innerHTML = ''; $('dots').classList.toggle('hidden', items.length < 2);
+  items.forEach((x, n) => { const b = document.createElement('button'); b.className = (x.decision || '') + (n === S.item ? ' on' : ''); b.textContent = n + 1; b.onclick = () => selectItem(n); $('dots').appendChild(b); });
+  if (!S.obs) { body.innerHTML = '<div class="blank"><h3>Start here</h3><p>Upload night-sky photos, or pick a practice set from the list.</p></div>'; $('rfoot').innerHTML = ''; return; }
+  const diag = S.lastDiag ? `<div class="diag"><b>Why it was missed</b><br>${esc(S.lastDiag)}</div>` : '';
   if (!it) {
-    body.innerHTML = `<div class="blank">No candidates in this observation at p ≥ ${fmt(S.thr)}.<br><br>If you can see a streak the pipeline missed, switch to <b>Difference</b> and press <kbd>M</kbd> to mark it.</div>` + (S.lastDiag ? `<div class="diag">${esc(S.lastDiag)}</div>` : '');
-    setFoot(null); return;
+    body.innerHTML = `${notesHTML()}<div class="blank">${emptyHTML()}<button class="btn" id="emptyMiss">I can see one: mark it</button></div>${diag}`;
+    $('emptyMiss').onclick = () => setTool('miss');
+  } else {
+    const v = judge(it), right = it.decision === 'escalate' ? 1 : 0;
+    const fb = it.truth != null && (it.decision === 'escalate' || it.decision === 'dismiss') ? `<div class="fb ${right === it.truth ? 'good' : 'bad'}">${right === it.truth ? 'Correct' : 'Not quite'}: this is ${it.truth ? 'a real object' : 'not a real object'}.</div>` : '';
+    body.innerHTML = `${notesHTML()}${fb}
+      <div class="verdict ${v.cls}"><div class="v">${v.text}</div><div class="p">${it.score != null ? pc(it.score) : ''}</div></div>
+      ${it.score != null ? `<div class="meter ${v.cls}"><i style="width:${100 * it.score}%"></i><u style="left:${100 * S.thr}%"></u></div><div class="mlab"><span style="left:${Math.min(88, Math.max(12, 100 * S.thr))}%">cutoff ${pc(S.thr)}</span></div>` : ''}
+      <ul class="checks">${v.checks.map(([ok, t]) => `<li>${ok ? ICON.ok : ICON.warn}<span>${esc(t)}</span></li>`).join('')}</ul>
+      ${it.frames.length > 1 && it.score != null ? '<div class="h">Score in each frame</div><canvas id="bars" width="616" height="124"></canvas>' : ''}
+      <div id="cutbox"></div>${diag}`;
+    renderBars(); updateCut();
   }
-  const frames = it.frames.map(k => k + 1), track = it.kind === 'track';
-  const fq = [...new Set(it.frames.flatMap(k => (S.obs.frames[k].quality || []).map(q => q.kind)))];
-  const score = it.score != null ? Math.round(100 * it.score) : null;
-  const m = memberAt(it, S.k) || it.detail[Math.floor(it.detail.length / 2)];
-  const speed = track && it.pos.length > 1 ? Math.hypot(it.pos.at(-1)[0] - it.pos[0][0], it.pos.at(-1)[1] - it.pos[0][1]) / Math.max(1, it.frames.at(-1) - it.frames[0]) : null;
-  let fb = '';
-  if (it.truth != null && (it.decision === 'escalate' || it.decision === 'dismiss')) {
-    const ok = (it.decision === 'escalate') === !!it.truth;
-    fb = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? '✓ Right' : '✗ Not quite'}: this is ${it.truth ? 'a real object' : 'an artefact'}.</div>`;
-  }
-  body.innerHTML = `
-    <div class="ititle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>${esc(itemTitle(it))}<span class="kind">${track ? `Track · ${it.frames.length} frames` : 'Single frame'}</span></div>
-    <p class="desc">${track ? `Detected in ${it.frames.length} frames (${pad2(frames[0])}–${pad2(frames.at(-1))}). Play the sequence to check that the bright point moves steadily in a straight line.`
-      : `Seen in frame ${pad2(frames[0])} only: a fast object crossing within one exposure, or an artefact (cosmic ray, hot pixel). Compare it with the frames around it.`}</p>
-    ${fb}
-    <div class="hr"></div>
-    <div class="kv"><span class="k">Frame quality</span>${fq.length ? fq.map(q => `<span class="badge warn">${esc(q)}</span>`).join(' ') : '<span class="badge good">Good</span>'}</div>
-    <div class="kv"><span class="k">${score != null ? 'Detector score' : 'Signal-to-noise'} <span class="info" data-tip="${score != null ? 'Calibrated classifier probability × 100 (highest frame). The cutoff is your threshold.' : 'No classifier loaded: candidate SNR shown instead.'}">i</span></span><span class="v">${score != null ? score : fmt(Math.max(...it.snr), 1)}</span></div>
-    <canvas id="bars" width="600" height="140"></canvas>
-    <div class="barlab"><span>Frame ${pad2(S.k + 1)}</span><span>${score != null ? `Cutoff ${Math.round(100 * S.thr)}` : 'SNR'}</span></div>
-    <div class="dhead">Your decision</div>
-    ${decBtn('escalate', 'esc', '<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>', 'Escalate candidate', 1, it)}
-    ${decBtn('another_view', 'alt', '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5"/>', 'Request another view', 2, it)}
-    ${decBtn('dismiss', 'dis', '<circle cx="12" cy="12" r="8"/><path d="M8 12h8"/>', 'Dismiss candidate', 3, it)}
-    ${S.lastDiag ? `<div class="diag">${esc(S.lastDiag)}</div>` : ''}
-    <div id="cutbox"></div>`;
-  S.speed = speed;
-  body.querySelectorAll('.dec').forEach(b => b.onclick = () => decide(b.dataset.d));
-  renderBars(); updateCut(); setFoot(it);
+  body.querySelectorAll('.note button').forEach(b => b.onclick = () => { stopPlay(); goFrame(+b.dataset.k); });
+  renderFoot(it);
+}
+function renderFoot(it) {
+  const foot = $('rfoot'), items = S.obs.items, left = items.filter(x => !x.decision).length;
+  const ans = (d, cls, label, key) => `<button class="ans ${cls} ${it.decision === d ? 'on' : ''}" data-d="${d}" aria-pressed="${it.decision === d}">${label}<kbd>${key}</kbd></button>`;
+  const role = S.obs.source === 'Simulated' ? 'Practice: never trains the model' : S.obs.trains ? 'Your answers train the model' : 'Saved, but doesn’t train the model';
+  foot.innerHTML = (it ? `<div class="ask">Is this a real object?</div><div class="answers">${ans('escalate', 'yes', 'Real object', 1)}${ans('another_view', 'mid', 'Unsure', 2)}${ans('dismiss', 'no', 'Not real', 3)}</div>
+    <div class="under"><span class="small">${role}</span><span class="sp"></span>${S.undo ? '<button class="btn sm" id="undoBtn" title="Undo the last answer (U)">Undo last</button>' : ''}</div>` : '')
+    + (left ? '' : `<button class="btn ${it ? 'primary' : ''}" id="nextBtn">${it ? 'All answered. Next' : 'Next'}<kbd style="color:inherit;border-color:currentColor">Enter</kbd></button>`);
+  foot.querySelectorAll('.ans').forEach(b => b.onclick = () => decide(b.dataset.d));
+  if ($('undoBtn')) $('undoBtn').onclick = undo;
+  if ($('nextBtn')) $('nextBtn').onclick = nextObs;
 }
 function updateCut() {
-  const box = $('cutbox'), it = curItem(); if (!box || !it) return;
-  const m = memberAt(it, S.k) || it.detail[Math.floor(it.detail.length / 2)], here = m.k === S.k;
-  box.innerHTML = `<div class="dhead" style="font-size:14px;margin-top:20px">What the classifier sees <span class="small" style="font-weight:500">· frame ${pad2(m.k + 1)}${here ? '' : ' (not in this frame)'}</span></div>
-    <div class="cut" style="margin-top:0"><img src="data:image/png;base64,${m.thumb}" alt=""><div class="l3"><span>previous</span><span>current</span><span>difference</span></div></div>
-    <div class="stats"><span class="k">p(real)</span><span>${fmt(m.p, 3)}</span><span class="k">SNR</span><span>${fmt(m.snr, 1)}</span>
-      <span class="k">length</span><span>${fmt(m.length, 0)} px</span><span class="k">angle</span><span>${fmt(m.angle * 180 / Math.PI, 0)}°</span>
-      <span class="k">stage</span><span>${esc(m.stage)}</span><span class="k">${S.speed != null ? 'speed' : 'x, y'}</span><span>${S.speed != null ? fmt(S.speed, 1) + ' px/fr' : fmt(m.x, 0) + ', ' + fmt(m.y, 0)}</span></div>`;
-}
-function windowIdx(n, cur, k) { let a = Math.max(0, Math.min(n - k, cur - Math.floor(k / 2))); return Array.from({length: k}, (_, i) => a + i); }
-function decBtn(d, cls, path, label, key, it) {
-  return `<button class="dec ${cls} ${it.decision === d ? 'on' : ''}" data-d="${d}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${path}</svg>${label}<span class="sp"></span><kbd>${key}</kbd></button>`;
-}
-function renderWarnings(body, warn) {
-  body.innerHTML = `<div class="ititle" style="color:var(--amber)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17v.5"/></svg>Frame quality</div>
-    <p class="desc">Candidates in flagged frames are less reliable. These are warnings about the data, not decisions.</p><div class="wlist"></div>`;
-  const list = body.querySelector('.wlist');
-  for (const w of warn) { const d = document.createElement('div'); d.className = 'w';
-    d.innerHTML = `<span class="wf">Frame ${pad2(w.k + 1)}</span><div><div class="wt">${esc(w.kind)}</div><div class="wd">${esc(w.detail)}</div></div>`;
-    d.onclick = () => { stopPlay(); goFrame(w.k); }; list.appendChild(d); }
-  setFoot(null, true);
-}
-function setFoot(it, warnTab) {
-  const nb = $('nextBtn'), msg = $('footMsg');
-  if (warnTab) { msg.textContent = 'Back to the candidates with J / K.'; nb.classList.add('ready'); return; }
-  if (!it) { msg.textContent = S.obs && S.obs.items.length === 0 ? 'Nothing to decide here.' : 'Choose an action to continue.'; nb.classList.add('ready'); nb.firstChild.textContent = 'Next observation '; return; }
-  nb.firstChild.textContent = S.item < S.obs.items.length - 1 ? 'Next item ' : 'Next observation ';
-  msg.textContent = it.decision ? ({escalate: 'Escalated: labelled as a real object.', dismiss: 'Dismissed: labelled as an artefact.', another_view: 'Set aside: no label; it stays in the queue.'})[it.decision] : 'Choose an action to continue.';
-  nb.classList.toggle('ready', !!it.decision);
+  const el = $('cutbox'), it = curItem(); if (!el || !it) return;
+  const m = memberAt(it, S.k) || it.detail[Math.floor(it.detail.length / 2)], open = el.querySelector('details') && el.querySelector('details').open;
+  el.innerHTML = `<div class="h">What the model sees${S.obs.single ? '' : ` <span class="small">frame ${m.k + 1}</span>`}</div>
+    <img class="cut" src="data:image/png;base64,${m.thumb}" alt="Three close-ups: before, now and the change"><div class="l3"><span>${S.obs.single ? 'Empty' : 'Before'}</span><span>Now</span><span>Change</span></div>
+    <details ${open ? 'open' : ''}><summary>Measurements</summary><div class="stats"><span class="k">Score</span><span>${fmt(m.p, 3)}</span><span class="k">Signal/noise</span><span>${fmt(m.snr, 1)}</span>
+      <span class="k">Length</span><span>${fmt(m.length, 0)} px</span><span class="k">Angle</span><span>${fmt(m.angle * 180 / Math.PI, 0)}°</span>
+      <span class="k">Position</span><span>${fmt(m.x, 0)}, ${fmt(m.y, 0)}</span><span class="k">Found by</span><span>${m.stage === 'line' ? 'line filter' : 'box filter'}</span></div></details>`;
 }
 function renderBars() {
-  const c = $('bars'); if (!c || !S.obs) return; const it = curItem(); if (!it) return;
-  const g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H);
-  const n = S.obs.frames.length, bw = W / n, useP = it.score != null;
-  const cs = getComputedStyle(document.body);
-  const val = m => useP ? (m.p || 0) : Math.min(1, m.snr / 60);
-  const base = H - 30;
-  g.setLineDash([7, 6]); g.strokeStyle = cs.getPropertyValue('--faint'); g.lineWidth = 2;
-  const cy = useP ? base - (base - 8) * S.thr : null;
-  g.beginPath(); g.moveTo(0, useP ? cy : base); g.lineTo(W, useP ? cy : base); g.stroke(); g.setLineDash([]);
-  for (let k = 1; k < n; k++) {
-    const m = memberAt(it, k); const x = k * bw + bw * 0.25, w = bw * 0.5;
-    if (!m) { g.fillStyle = cs.getPropertyValue('--line'); g.fillRect(x, base - 4, w, 4); continue; }
-    const h = Math.max(6, (base - 8) * val(m));
-    const pass = useP ? (m.p || 0) >= S.thr : true;
-    g.fillStyle = k === S.k ? TEAL : (pass ? 'rgba(94,234,212,.45)' : 'rgba(248,113,113,.55)');
-    g.beginPath(); g.roundRect ? g.roundRect(x, base - h, w, h, 5) : g.rect(x, base - h, w, h); g.fill();
+  const c = $('bars'), it = curItem(); if (!c || !it) return;
+  const g = c.getContext('2d'), W = c.width, H = c.height, n = S.obs.frames.length, bw = W / n, base = H - 26, top = 6, css = k => getComputedStyle(document.body).getPropertyValue(k);
+  g.clearRect(0, 0, W, H); g.font = '20px ui-monospace,monospace'; g.textAlign = 'center';
+  const every = Math.ceil(n / 14);
+  for (let k = 0; k < n; k++) {
+    const m = memberAt(it, k), x = k * bw + bw * .2, w = bw * .6, h = m ? Math.max(5, (base - top) * (m.p || 0)) : 3;
+    g.fillStyle = !m ? css('--line2') : (m.p || 0) >= S.thr ? css('--accent') : css('--red'); g.globalAlpha = !m || k === S.k ? 1 : .45; g.fillRect(x, base - h, w, h); g.globalAlpha = 1;
+    if (k % every === 0) { g.fillStyle = k === S.k ? css('--text') : css('--dim'); g.fillText(k + 1, k * bw + bw / 2, H - 4); }
   }
-  g.fillStyle = cs.getPropertyValue('--dim'); g.font = '22px ui-monospace,monospace'; g.textAlign = 'center';
-  for (let k = 0; k < n; k++) if (n <= 16 || k % 2) g.fillText(pad2(k + 1), k * bw + bw / 2, H - 4);
-  c.onclick = e => { const r = c.getBoundingClientRect(); const k = Math.floor((e.clientX - r.left) / r.width * n); stopPlay(); goFrame(k); };
-  document.querySelectorAll('.barlab span')[0] && (document.querySelectorAll('.barlab span')[0].textContent = `Frame ${pad2(S.k + 1)}`);
+  const cy = base - (base - top) * S.thr; g.setLineDash([7, 6]); g.strokeStyle = css('--text'); g.lineWidth = 2; g.beginPath(); g.moveTo(0, cy); g.lineTo(W, cy); g.stroke(); g.setLineDash([]);
+  c.onclick = e => { const r = c.getBoundingClientRect(); stopPlay(); goFrame(Math.floor((e.clientX - r.left) / r.width * n)); };
 }
-function selectItem(n, center) {
+function selectItem(n) {
   if (!S.obs || !S.obs.items.length) return;
-  S.item = Math.max(0, Math.min(S.obs.items.length - 1, n)); S.tab = 'item'; S.lastDiag = null;
+  S.item = Math.max(0, Math.min(S.obs.items.length - 1, n)); S.lastDiag = null; stopPlay();
   const it = curItem();
-  if (!it.frames.includes(S.k)) goFrame(it.frames[Math.floor(it.frames.length / 2)], true);
-  renderReview(); renderStrip(); draw();
-  if (center) { const m = memberAt(it, S.k); if (m && S.vt.s > Math.min(cv.getBoundingClientRect().width / S.obs.w, 99) * 1.2) zoomTo(m.x, m.y, S.vt.s); }
+  if (!it.frames.includes(S.k)) goFrame(it.frames[Math.floor(it.frames.length / 2)], S.view !== 'pipeline');
+  renderReview(); renderStrip(); if (!S.fitted) zoomToItem(); draw();
+}
+async function send(sid, id, decision) {
+  const j = await api('/api/decide', {sid, id, decision}); S.summary = j.summary;
+  const o = S.list.find(x => x.sid === sid); if (o) Object.assign(o, j.obs);
+  if (S.obs && S.obs.sid === sid) { const it = S.obs.items.find(x => x.id === id); if (it) it.decision = j.decision; }
+  renderQueue(); refreshState(true); return j;
 }
 async function decide(d) {
-  const it = curItem(); if (!it) return;
-  const dec = it.decision === d ? 'clear' : d;
+  const it = curItem(), obs = S.obs; if (!it || S.busy) return;
+  const prev = it.decision || null; S.busy = true;
   try {
-    const j = await api('/api/decide', {sid: S.obs.sid, id: it.id, decision: dec});
-    it.decision = j.decision; S.summary = j.summary;
-    const o = S.list.find(x => x.sid === S.obs.sid); if (o) Object.assign(o, j.obs);
-    renderQueue(); renderReview(); draw();
-    if (j.feedback) toast(j.feedback.correct ? `✓ Right: a ${j.feedback.truth}.` : `✗ It was a ${j.feedback.truth}.`, j.feedback.correct ? 'good' : 'bad', 2600);
-    else if (dec !== 'clear' && dec !== 'another_view') refreshState();
-    if (dec !== 'clear') setTimeout(() => { if (curItem() === it) nextItem(); }, j.feedback ? 650 : 250);
-  } catch (e) { toast(e.message, 'bad'); }
+    const j = await send(obs.sid, it.id, prev === d ? 'clear' : d);
+    S.undo = {sid: obs.sid, id: it.id, prev}; if (S.obs !== obs) return;
+    renderReview(); draw();
+    const next = obs.items.findIndex((x, i) => i > S.item && !x.decision), any = next >= 0 ? next : obs.items.findIndex(x => !x.decision);
+    if (it.decision && any >= 0) setTimeout(() => { if (curItem() === it) selectItem(any); }, j.feedback ? 1100 : 260);
+  } catch (e) { toast(e.message, 'bad'); } finally { S.busy = false; }
 }
-function nextItem() {
-  if (!S.obs) return;
-  const items = S.obs.items;
-  const nxt = items.findIndex((it, i) => i > S.item && !it.decision);
-  if (nxt >= 0) return selectItem(nxt);
-  const any = items.findIndex(it => !it.decision);
-  if (any >= 0 && any !== S.item) return selectItem(any);
-  const v = visibleList(); const i = v.findIndex(o => o.sid === S.obs.sid);
-  const next = v.slice(i + 1).find(o => o.status !== 'done') || v.find(o => o.status !== 'done' && o.sid !== S.obs.sid);
-  if (next) openObs(next.sid); else toast('Everything in this queue has a decision.', 'good');
+async function undo() {
+  const u = S.undo; if (!u) return; S.undo = null;
+  try { await send(u.sid, u.id, u.prev || 'clear'); if (S.sid !== u.sid) await openObs(u.sid); const n = S.obs.items.findIndex(x => x.id === u.id); if (n >= 0) selectItem(n); toast('Answer undone.', '', 1800); }
+  catch (e) { toast(e.message, 'bad'); }
+}
+function nextObs() {
+  const v = S.list.filter(inSet), i = v.findIndex(o => o.sid === S.sid), open = o => o.sid !== S.sid && o.status !== 'done' && !(o.analysed && !o.n_items);
+  const n = v.slice(i + 1).find(open) || v.find(open); n ? openObs(n.sid) : toast('Everything in this list is done.', 'good');
 }
 
 // ------------------------------------------------------------------ pipeline view (stage animation + single-candidate labels)
 function setView(v) {
   S.view = v; document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  const pipe = v === 'pipeline';
-  $('caption').classList.toggle('hidden', !pipe); $('stages').classList.toggle('hidden', !pipe);
-  document.querySelector('.vbl').classList.toggle('hidden', pipe); $('frameChip').classList.toggle('hidden', pipe || !S.ov.info);
-  $('pcard').classList.add('hidden');
-  if (pipe) { stopPlay(); if (S.k === 0 && S.obs && S.obs.frames.length > 1) goFrame(1, true); loadPipe(); } else { anim.token++; draw(); }
+  const pipe = v === 'pipeline'; anim.token++;
+  $('caption').classList.toggle('hidden', !pipe); $('stages').classList.toggle('hidden', !pipe); $('zoomBox').classList.toggle('hidden', pipe); $('pcard').classList.add('hidden');
+  if (!S.obs) return;
+  if (pipe) { stopPlay(); setTool('select'); if (S.k === 0) S.k = 1; }
+  goFrame(S.k);
 }
 async function loadPipe() {
   if (!S.obs) return;
-  if (S.k === 0) { noDiff('Pick frame 2 or later: the pipeline needs the frame before it.'); return; }
+  if (S.k === 0) { S.pipe = null; caption('Pick frame 2 or later', 'The pipeline needs the frame before it.'); return draw(); }
   anim.token++; const tok = anim.token;
-  caption('Running the pipeline…', `${S.obs.frames[S.k - 1].name} → ${S.obs.frames[S.k].name}`);
+  caption('Running the pipeline…', S.obs.frames[S.k].name);
   try {
     const P = await api('/api/analyse', {sid: S.obs.sid, k: S.k});
     if (tok !== anim.token) return;
@@ -917,11 +816,11 @@ const hold = ms => tween(ms, () => {});
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 const STAGES = [
   {name: 'Raw', run: async () => { const P = S.pipe; Object.assign(S.pipeL, {raw: 0, cal: 0, diff: 0, heat: 0}); P.cands.forEach(c => { c.vis = false; c.scored = false; });
-    caption(`Raw frame ${pad2(P.k + 1)}`, 'What the camera recorded (display stretch only): stars, sky glow, hot pixels and noise are all still here.');
+    caption(S.obs.single ? 'Your photo' : `Frame ${P.k + 1}`, 'What the camera recorded (display stretch only): stars, sky glow, hot pixels and noise are all still here.');
     await tween(600, t => S.pipeL.raw = ease(t)); await hold(400); }},
-  {name: 'Calibrate', run: async () => { caption('Calibrate', `Subtract the dark (${S.obs.dark}) and a 40 px block-median background, so the sky is flat around zero.`);
+  {name: 'Calibrate', run: async () => { caption('Calibrate', `Remove the sky glow${S.obs.dark && S.obs.dark !== 'none' ? ' and the dark frame (' + S.obs.dark + ')' : ''}, so the sky is flat around zero.`);
     await tween(900, t => S.pipeL.cal = ease(t)); await hold(400); }},
-  {name: 'Difference', run: async () => { caption('Difference: current − previous', `Stars and fixed patterns cancel; only what changed remains. Noise σ = ${fmt(S.pipe.sigma, 1)} e⁻.`);
+  {name: 'Difference', run: async () => { S.obs.single ? caption('Compare with an empty frame', 'One photo has no frame before it, so the stars stay. Only streak shapes are kept from here on.') : caption('Difference: now − before', 'Stars and fixed patterns cancel. Only what changed remains.');
     await tween(900, t => S.pipeL.diff = ease(t)); await hold(400); }},
   {name: 'Box scan', run: async () => { const box = S.pipe.cands.filter(c => c.stage === 'box');
     caption('Box filter scan', 'A 3×3 box filter thresholded at 2.5σ: blobs of ≥ 6 px with SNR ≥ 6 become candidates (cosmic rays, hot pixels, bright streaks).');
@@ -932,16 +831,16 @@ const STAGES = [
     await tween(400, t => line.forEach((c, i) => { if (i / Math.max(line.length, 1) <= t) c.vis = true; }));
     await hold(400); if (!S.ov.heat) await tween(400, t => S.pipeL.heat = 0.9 * (1 - t)); }},
   {name: 'Classifier', run: async () => { const P = S.pipe, order = P.cands.slice().sort((a, b) => b.snr - a.snr);
-    caption('CNN classifier', `Each candidate is cut out (64×64: previous, current, difference) and scored. Green ≥ threshold ${fmt(S.thr)} ≥ red.`);
+    caption('CNN classifier', `Each candidate is cut out (64×64: previous, current, difference) and scored. Green passes the ${pc(S.thr)} cutoff, red does not.`);
     if (P.model === 'none') { order.forEach(c => c.scored = true); await hold(400); return; }
     const per = Math.max(10, Math.min(110, 3000 / Math.max(order.length, 1)));
     for (const c of order) { if (anim.skip) { order.forEach(o => { o.scored = true; o.pshow = o.p || 0; }); break; }
       const ok = await tween(per, t => c.pshow = (c.p || 0) * ease(t)); if (!ok) return; c.scored = true; } }},
   {name: 'Review', run: async () => { const P = S.pipe, pass = P.cands.filter(c => (c.p || 0) >= S.thr).length;
-    caption('Every candidate', `${P.cands.length} candidates, ${pass} pass p ≥ ${fmt(S.thr)}. Click one to see its cut-out and label it (R real, A artefact).`); }},
+    caption('Every candidate', `${P.cands.length} checked, ${pass} above ${pc(S.thr)}. Click one to see its close-up.`); }},
 ];
 function renderStages() { const box = $('stages'); box.innerHTML = '';
-  STAGES.forEach((st, i) => { const d = document.createElement('div'); d.className = 's' + (i < S.stage ? ' done' : '') + (i === S.stage ? ' cur' : '');
+  STAGES.forEach((st, i) => { const d = document.createElement('button'); d.className = (i < S.stage ? 'done' : i === S.stage ? 'cur' : '');
     d.textContent = `${i + 1} ${st.name}`; d.onclick = () => playStages(i); box.appendChild(d); }); }
 async function playStages(start) {
   const tok = ++anim.token; anim.skip = false;
@@ -956,42 +855,40 @@ function drawPipe() {
   ctx.globalAlpha = 1;
   if (S.sweepY != null) { const [, y] = toScr(0, S.sweepY); ctx.strokeStyle = 'rgba(245,183,66,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(v.ox, y); ctx.lineTo(v.ox + W, y); ctx.stroke(); }
   for (const c of P.cands) { if (!c.vis) continue;
-    const [x, y] = toScr(c.x, c.y), rad = Math.max(7, c.length * v.s / 2 + 5);
+    const [x, y] = toScr(c.x, c.y), rad = 7;
     const col = !c.scored ? (c.stage === 'line' ? TEAL : AMBER) : (c.p == null ? '#c0c6d4' : c.p >= S.thr ? GREEN : RED);
-    ctx.strokeStyle = col; ctx.lineWidth = c.i === S.pipeSel ? 3 : 1.5; ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.stroke();
+    outline(ends(c), rad, col, c.i === S.pipeSel ? 3 : 1.5);
     if (c.label != null) { ctx.font = 'bold 13px system-ui'; ctx.fillStyle = c.label ? GREEN : RED; ctx.fillText(c.label ? '✓' : '✗', x + rad * .7, y - rad * .7); } }
   for (const m of (S.obs.misses[P.k] || [])) seg(m.seg, MAG, 2.5, [7, 5]);
   if (S.drawing) seg(S.drawing, MAG, 2.5, []);
 }
 function pipePick(mx, my) {
   const P = S.pipe; if (!P) return; let best = -1, bd = 16;
-  for (const c of P.cands) { if (!c.vis) continue; const [x, y] = toScr(c.x, c.y); const d = Math.hypot(mx - x, my - y) - Math.max(0, c.length * S.vt.s / 2);
+  for (const c of P.cands) { if (!c.vis) continue; const d = segDist(mx, my, ends(c));
     if (d < bd) { bd = d; best = c.i; } }
   if (best < 0) { $('pcard').classList.add('hidden'); S.pipeSel = -1; draw(); return; }
   S.pipeSel = best; showPCard(); draw();
 }
 function showPCard() {
   const c = S.pipe.cands[S.pipeSel], card = $('pcard');
-  card.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>#${c.i} · ${c.stage}</b><span class="small">${c.label == null ? 'unlabelled' : c.label ? 'you: real' : 'you: artefact'}</span></div>
-    <img src="data:image/png;base64,${c.thumb}"><div class="lab3"><span>previous</span><span>current</span><span>difference</span></div>
-    <div class="stats" style="margin-top:8px"><span class="k">p</span><span>${fmt(c.p, 3)}</span><span class="k">SNR</span><span>${fmt(c.snr, 1)}</span><span class="k">length</span><span>${fmt(c.length, 0)}</span><span class="k">angle</span><span>${fmt(c.angle * 180 / Math.PI, 0)}°</span></div>
-    <div class="row"><button data-l="1">✓ Real <kbd>R</kbd></button><button data-l="0">✗ Artefact <kbd>A</kbd></button><button data-l="">Clear</button></div>`;
+  card.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>Score ${pc(c.p)}</b><span>${c.label == null ? '' : c.label ? 'You: real' : 'You: not real'}</span></div>
+    <img class="cut" alt="" src="data:image/png;base64,${c.thumb}"><div class="l3"><span>${S.obs.single ? 'Empty' : 'Before'}</span><span>Now</span><span>Change</span></div>
+    <div class="stats" style="margin-top:8px"><span class="k">Found by</span><span>${c.stage}</span><span class="k">S/N</span><span>${fmt(c.snr, 1)}</span><span class="k">length</span><span>${fmt(c.length, 0)}</span><span class="k">angle</span><span>${fmt(c.angle * 180 / Math.PI, 0)}°</span></div>
+    <div class="row"><button data-l="1">Real</button><button data-l="0">Not real</button><button data-l="">Clear</button></div>`;
   card.querySelectorAll('button').forEach(b => b.onclick = () => labelPipe(b.dataset.l === '' ? null : +b.dataset.l));
   card.classList.remove('hidden');
 }
 async function labelPipe(v) {
   if (S.pipeSel < 0) return; const c = S.pipe.cands[S.pipeSel];
   try { const j = await api('/api/label', {sid: S.obs.sid, k: S.pipe.k, i: c.i, label: v}); c.label = v; S.summary = j.summary;
-    if (j.role === 'check' && v != null) toast('Saved as a CHECK label: used to verify learning, never trained on.', '', 2500);
-    if (j.role === 'practice') toast('Practice label: kept for your score, never used to train.', '', 2500);
-    showPCard(); draw(); refreshState(); } catch (e) { toast(e.message, 'bad'); }
+    showPCard(); draw(); refreshState(true); } catch (e) { toast(e.message, 'bad'); }
 }
 
 // ------------------------------------------------------------------ model drawer
-async function refreshState() {
+async function refreshState(again) {
   try {
     const st = await api('/api/state'); S.state = st; S.summary = st.summary;
-    $('mVer').textContent = st.model; $('modelBtn').classList.toggle('learning', st.status.running);
+    $('mVer').textContent = st.model === 'none' ? 'No model' : [st.name, st.model !== 'onnx' && st.model !== 'v000' ? st.model : ''].filter(Boolean).join(' '); $('modelBtn').classList.toggle('learning', st.status.running); $('modelBtn').classList.toggle('off', st.model === 'none');
     if (st.settings.threshold !== S.thr) setThr(st.settings.threshold, false);
     renderModel(st);
     const ss = st.status, was = S.lastStatus; S.lastStatus = ss;
@@ -999,24 +896,21 @@ async function refreshState() {
       if (ss.last.accepted) { toast(`Learned: model ${ss.last.version} is now active.`, 'good'); await rescore(); }
       else toast('Fine-tune finished but was not kept (see Model).', 'bad', 6000);
     }
-    clearTimeout(S.poll); S.poll = setTimeout(refreshState, ss.running ? 900 : 6000);
-  } catch (e) { clearTimeout(S.poll); S.poll = setTimeout(refreshState, 6000); }
+    clearTimeout(S.poll); if (ss.running || again) S.poll = setTimeout(() => refreshState(), 900);      // only while something is changing
+  } catch (e) { toast('The studio is not answering. Is it still running in the terminal?', 'bad'); }
 }
 function renderModel(st) {
   const s = st.summary, c = s.counts;
-  $('counts').textContent = `train ${c.train_real}✓ ${c.train_artifact}✗ · check ${c.check_real}✓ ${c.check_artifact}✗` + (c.missed ? ` · ${c.missed} misses` : '');
-  $('useSug').disabled = s.suggestion == null; $('useSug').textContent = s.suggestion == null ? 'Use suggestion' : `Use suggestion (${fmt(s.suggestion)})`;
+  $('counts').textContent = `Your labels: ${c.train_real + c.train_artifact} for training (${c.train_real} real), ${c.check_real + c.check_artifact} for checking, ${c.photo || 0} on photos (not trained on).`;
+  $('useSug').disabled = s.suggestion == null; $('useSug').textContent = s.suggestion == null ? 'Use suggestion' : `Use suggestion (${pc(s.suggestion)})`;
   const at = s.at_threshold;
-  $('stripTxt').textContent = at ? `At p ≥ ${fmt(S.thr)} on your labels: ${fmt(100 * at.real_kept, 0)}% of real kept, ${fmt(100 * at.artifacts_rejected, 0)}% of artefacts rejected.` : 'Decide on a few candidates of your own data: your labels appear here, scored by the active model.';
-  const pr = s.practice; $('practiceScore').textContent = pr && pr.decided ? `Practice accuracy: ${pr.correct} / ${pr.decided} right.` : '';
+  $('stripTxt').textContent = at ? `On your labels, ${pc(S.thr)} keeps ${fmt(100 * at.real_kept, 0)}% of real objects and rejects ${fmt(100 * at.artifacts_rejected, 0)}% of the rest.` : 'Your labels on camera frames will appear here, placed by score.';
+  const pr = s.practice; $('practiceScore').textContent = pr && pr.decided ? `Practice: ${pr.correct} of ${pr.decided} right.` : '';
   $('learnBtn').disabled = !st.can_learn || st.status.running; $('recalBtn').disabled = !st.can_learn;
   $('learnMsg').textContent = !st.can_learn ? st.reason : st.status.running ? `${st.status.message} ${st.status.phase === 'train' ? st.status.step + '/' + st.status.steps : ''}` : (st.status.message || `${st.since_learn} new training label(s) since the last fine-tune.`);
   $('prog').classList.toggle('hidden', !st.status.running); $('prog').querySelector('i').style.width = (100 * st.status.step / Math.max(st.status.steps, 1)) + '%';
   if (document.activeElement !== $('learnEvery')) $('learnEvery').value = st.settings.learn_every;
   $('autoLearn').checked = st.settings.auto_learn; $('autoThr').checked = st.settings.auto_threshold;
-  const paused = st.settings.learning_paused; $('pauseBtn').classList.toggle('on', paused);
-  $('pauseIco').innerHTML = paused ? '<path d="M7 4.5v15l13-7.5-13-7.5Z"/>' : '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
-  $('pauseBtn').title = paused ? 'Automatic learning is paused: click to resume' : 'Pause automatic learning';
   $('sFE').querySelector('option[value=v4]').disabled = !st.has_v4; $('sFE').querySelector('option[value=v5]').disabled = !st.has_v5;
   renderReport(st.status.last); renderVersions(st); drawStrip();
 }
@@ -1035,7 +929,7 @@ function renderReport(rep) {
   const d = document.createElement('div'); d.className = 'report';
   d.innerHTML = `<div>${rep.accepted ? `<span class="ok">KEPT${rep.forced ? ' (forced)' : ''}</span> as ${esc(rep.version)}` : '<span class="no">NOT KEPT</span>: the old model stays active'} · ${rep.n_train || 0} labels, ${rep.steps || 0} steps</div>`;
   const ul = document.createElement('ul'); (rep.verdicts || []).forEach(v => { const li = document.createElement('li'); li.textContent = v; ul.appendChild(li); }); d.appendChild(ul);
-  if (!rep.accepted && rep.n_train) { const b = document.createElement('button'); b.className = 'mini'; b.textContent = 'Keep it anyway'; b.style.marginTop = '6px'; b.onclick = () => learn(true); d.appendChild(b); }
+  if (!rep.accepted && rep.n_train) { const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = 'Keep it anyway'; b.style.marginTop = '6px'; b.onclick = () => learn(true); d.appendChild(b); }
   box.appendChild(d);
 }
 function renderVersions(st) {
@@ -1043,13 +937,13 @@ function renderVersions(st) {
   if (!st.versions.length) { box.innerHTML = `<div class="small">${esc(st.reason || 'no model')}</div>`; return; }
   st.versions.slice().reverse().forEach(v => { const r = document.createElement('div'); r.className = 'ver' + (v.id === st.active ? ' active' : '');
     r.innerHTML = `<span class="id">${esc(v.id)}</span><span class="n" title="${esc(v.note)}">${esc(v.note)} · T ${fmt(v.T)}</span>`;
-    if (v.id !== st.active) { const b = document.createElement('button'); b.className = 'mini'; b.textContent = 'use';
+    if (v.id !== st.active) { const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = 'Use';
       b.onclick = async () => { try { await api('/api/use', {id: v.id}); toast(`Using ${v.id}`); await refreshState(); await rescore(); } catch (e) { toast(e.message, 'bad'); } }; r.appendChild(b); }
     else { const s = document.createElement('span'); s.className = 'small'; s.textContent = 'active'; r.appendChild(s); }
     box.appendChild(r); });
 }
 function setThr(v, push) {
-  S.thr = Math.round(v * 100) / 100; $('thr').value = S.thr; $('thrVal').textContent = fmt(S.thr);
+  S.thr = Math.round(v * 100) / 100; $('thr').value = S.thr; $('thrVal').textContent = pc(S.thr); $('mCut').textContent = `cutoff ${pc(S.thr)}`;
   if (push) { clearTimeout(S.thrT); S.thrT = setTimeout(() => api('/api/settings', {threshold: S.thr}).then(() => rescore(true)).catch(() => {}), 350); }
   drawStrip(); renderBars(); draw();
 }
@@ -1058,11 +952,10 @@ async function rescore(quiet) {
   if (!S.obs) return;
   try { const j = await api('/api/rescore', {sid: S.obs.sid}); const it = curItem(); setObs(j);
     if (it) { const n = S.obs.items.findIndex(x => x.id === it.id); if (n >= 0) S.item = n; renderReview(); renderStrip(); draw(); }
-    if (!quiet) toast(`Rescored with ${j.model}.`, '', 2200); } catch (e) { toast(e.message, 'bad'); }
+    if (!quiet) toast('Scores updated.', '', 2200); } catch (e) { toast(e.message, 'bad'); }
 }
-function openDrawer(on) { $('drawer').classList.toggle('hidden', !on); $('scrim').classList.toggle('hidden', !on); if (on) { refreshState(); drawStrip(); } }
 
-// ------------------------------------------------------------------ settings popover
+// ------------------------------------------------------------------ detection settings
 function syncSettings() { const o = S.obs.opts || {}; $('sFE').value = o.front_end || 'v3'; $('sKL').value = o.k_line ?? 4.75; $('sKLv').textContent = fmt(+$('sKL').value);
   $('sMC').value = o.max_cands ?? 64; $('sBd').value = o.border ?? 8; $('sDr').value = o.drift ?? 0; $('klPrev').innerHTML = '&nbsp;'; }
 let klTimer = null;
@@ -1071,118 +964,112 @@ $('sFE').onchange = () => { clearTimeout(klTimer); klTimer = setTimeout(previewK
 async function previewKL() {
   if (!S.obs) return; const k = Math.max(1, S.k); $('klPrev').textContent = 'counting…';
   try { const j = await api('/api/kline', {sid: S.obs.sid, k, k_line: +$('sKL').value, front_end: $('sFE').value});
-    $('klPrev').textContent = `frame ${pad2(k + 1)}: ${j.line} line candidates (now ${j.now_line}), ${j.box} box` + (j.misses ? ` · catches ${j.caught}/${j.misses} misses` : ''); }
+    $('klPrev').textContent = `This frame: ${j.line} line candidates (now ${j.now_line}), ${j.box} box` + (j.misses ? ` · catches ${j.caught}/${j.misses} misses` : ''); }
   catch (e) { $('klPrev').textContent = e.message; }
 }
 $('rerun').onclick = async () => {
   if (!S.obs) return; const opts = {front_end: $('sFE').value, k_line: +$('sKL').value, max_cands: parseInt($('sMC').value) || 64,
     border: parseInt($('sBd').value) || 0, drift: parseFloat($('sDr').value) || 0};
-  closePops(); loading(true, 'Re-running the pipeline…');
+  closeAll(); loading(true, 'Analysing again…');
   try { setObs(await api('/api/observe', {sid: S.obs.sid, opts, force: true})); } catch (e) { toast(e.message, 'bad'); loading(false); }
 };
 
-// ------------------------------------------------------------------ popovers + modals
-function openPop(id, anchor, alignRight) {
-  const p = $(id), was = !p.classList.contains('hidden'); closePops(); if (was) return;
-  p.classList.remove('hidden'); const r = anchor.getBoundingClientRect(), pw = p.offsetWidth;
-  p.style.top = (r.bottom + 8) + 'px'; p.style.left = Math.max(8, alignRight ? r.right - pw : r.left) + 'px';
+// ------------------------------------------------------------------ upload
+function openUpload(files) {
+  S.files = null; $('stepPick').classList.remove('hidden'); $('stepMode').classList.add('hidden'); $('dropTitle').textContent = 'Upload photos'; showModal('drop');
+  if (files) takeFiles(files);
 }
-function closePops() { ['ovPop', 'filterPop', 'setPop'].forEach(id => $(id).classList.add('hidden')); }
-document.addEventListener('mousedown', e => { if (!e.target.closest('.pop') && !e.target.closest('#ovBtn,#filterBtn,#setBtn')) closePops(); });
-$('ovBtn').onclick = e => openPop('ovPop', e.currentTarget, true);
-$('filterBtn').onclick = e => openPop('filterPop', e.currentTarget, false);
-$('setBtn').onclick = e => { openPop('setPop', e.currentTarget, true); };
-$('setClose').onclick = closePops;
-document.querySelectorAll('#ovPop input').forEach(i => i.onchange = () => { S.ov[i.dataset.o] = i.checked; if (S.obs) goFrame(S.k, true); draw(); });
-document.querySelectorAll('#filterPop input').forEach(i => i.onchange = () => { S.filter = i.value; renderQueue(); });
-$('morePractice').onclick = async () => { closePops(); try { await api('/api/practice', {n: 8}); await refreshList(); toast('8 new practice observations added.', 'good'); warmQueue(); } catch (e) { toast(e.message, 'bad'); } };
-$('guideBtn').onclick = () => { $('guide').classList.remove('hidden'); $('scrim').classList.remove('hidden'); };
-$('guideClose').onclick = () => { $('guide').classList.add('hidden'); $('scrim').classList.add('hidden'); };
-$('revInfo').onclick = $('guideBtn').onclick;
-$('scrim').onclick = () => { openDrawer(false); $('guide').classList.add('hidden'); };
-$('modelBtn').onclick = () => openDrawer(true); $('drawerClose').onclick = () => openDrawer(false);
-$('themeBtn').onclick = () => { document.body.classList.toggle('light'); try { localStorage.setItem('tn_theme', document.body.classList.contains('light') ? 'light' : 'dark'); } catch (e) {} draw(); renderBars(); drawStrip(); };
-$('pauseBtn').onclick = async () => { const p = !(S.state && S.state.settings.learning_paused); await api('/api/settings', {learning_paused: p}); toast(p ? 'Automatic learning paused.' : 'Automatic learning resumed.'); refreshState(); };
-$('exportBtn').onclick = () => { const a = document.createElement('a'); a.href = '/api/export'; a.click(); };
-$('sideToggle').onclick = () => { $('app').classList.toggle('noside'); setTimeout(resize, 220); };
-$('fullBtn').onclick = () => { const v = $('viewer'); if (document.fullscreenElement) document.exitFullscreen(); else v.requestFullscreen && v.requestFullscreen(); };
-document.addEventListener('fullscreenchange', () => setTimeout(resize, 50));
-$('zoomBtn').onclick = () => { const it = curItem(), m = it && (memberAt(it, S.k) || it.detail[0]); if (!m) return fit();
-  const r = cv.getBoundingClientRect(); zoomTo(m.x, m.y, Math.min(8, Math.max(2, 0.45 * Math.min(r.width, r.height) / Math.max(40, m.length + 40)))); };
+function takeFiles(list) {
+  const files = Array.from(list).filter(f => f.size || f.type); if (!files.length) return;
+  const camera = files.some(f => /\.(fits?|fts)(\.gz)?$/i.test(f.name));
+  if (files.length === 1 || camera) return upload(files, camera ? 'sequence' : 'separate');
+  S.files = files; $('dropTitle').textContent = `${files.length} photos chosen`; $('stepPick').classList.add('hidden'); $('stepMode').classList.remove('hidden'); $('modeSeq').focus();
+}
+function sendFiles(fd) {                               // plain XHR: works even where a preview or extension replaces fetch
+  return new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open('POST', '/api/upload');
+    x.onload = () => { let j; try { j = JSON.parse(x.responseText); } catch (e) { j = {error: `upload failed (${x.status})`}; } j.error ? rej(new Error(j.error)) : res(j); };
+    x.onerror = () => rej(new Error('The studio is not answering. Is it still running in the terminal?')); x.send(fd); });
+}
+async function upload(files, mode) {
+  if (S.offline) return showModal('offline');
+  if (S.uploading) return; S.uploading = true;
+  const fd = new FormData(); files.forEach(f => fd.append('files', f, f.name));
+  fd.append('opts', JSON.stringify({mode, dark: $('oDark').value, role: $('oRole').value, title: $('oTitle').value}));
+  closeAll(); loading(true, files.length === 1 ? 'Reading the photo…' : mode === 'sequence' ? `Lining up ${files.length} photos…` : `Reading ${files.length} photos…`);
+  try { const j = await sendFiles(fd); $('oTitle').value = ''; j.notes.forEach(n => toast(n, 'bad', 8000)); await refreshList(); setSet('mine'); await openObs(j.sid); warmQueue(); }
+  catch (e) { toast(e.message, 'bad', 9000); loading(false); }
+  finally { S.uploading = false; }
+}
+$('openData').onclick = () => openUpload();
+$('chooseBtn').onclick = () => $('fileIn').click();
+$('fileIn').onchange = e => { const f = Array.from(e.target.files); e.target.value = ''; takeFiles(f); };
+$('modeSeq').onclick = () => upload(S.files, 'sequence'); $('modeSep').onclick = () => upload(S.files, 'separate');
+document.addEventListener('dragover', e => { e.preventDefault(); if ($('drop').classList.contains('hidden')) openUpload(); $('chooseBtn').classList.add('hover'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) { $('chooseBtn').classList.remove('hover'); if (!S.files) closeAll(); } });
+document.addEventListener('drop', e => { e.preventDefault(); $('chooseBtn').classList.remove('hover'); if (e.dataTransfer.files.length) openUpload(e.dataTransfer.files); });
+
+// ------------------------------------------------------------------ menus, dialogs, buttons
+const PANELS = ['ovPop', 'menuPop', 'drawer', 'guide', 'drop', 'offline'];
+function closeAll() { PANELS.concat('scrim').forEach(id => $(id).classList.add('hidden')); }
+function showModal(id) { closeAll(); $(id).classList.remove('hidden'); $('scrim').classList.remove('hidden'); }
+function togglePop(id, btn) { const was = !$(id).classList.contains('hidden'); closeAll(); if (was) return;
+  const p = $(id), r = btn.getBoundingClientRect(); p.classList.remove('hidden'); p.style.top = r.bottom + 6 + 'px'; p.style.left = Math.max(8, r.right - p.offsetWidth) + 'px'; }
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.pop,#ovBtn,#menuBtn')) ['ovPop', 'menuPop'].forEach(id => $(id).classList.add('hidden')); });
+$('ovBtn').onclick = e => togglePop('ovPop', e.currentTarget); $('menuBtn').onclick = e => togglePop('menuPop', e.currentTarget);
+$('scrim').onclick = closeAll; $('drawerClose').onclick = closeAll; document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
+$('modelBtn').onclick = () => { showModal('drawer'); refreshState(); };
+$('guideBtn').onclick = () => showModal('guide');
+$('exportBtn').onclick = () => { closeAll(); const a = document.createElement('a'); a.href = '/api/export'; a.click(); };
+$('morePractice').onclick = async () => { closeAll(); try { await api('/api/practice', {n: 8}); await refreshList(); setSet('Simulated'); warmQueue(); } catch (e) { toast(e.message, 'bad'); } };
+$('themeBtn').onclick = () => { const l = document.body.classList.toggle('light'); try { localStorage.setItem('tn_theme', l ? 'light' : 'dark'); } catch (e) {} renderBars(); drawStrip(); };
+$('sideToggle').onclick = () => $('app').classList.toggle('noside');
+$('hideDone').onchange = e => { S.hideDone = e.target.checked; renderQueue(); };
+document.querySelectorAll('#sets button').forEach(b => b.onclick = () => setSet(b.dataset.s));
+document.querySelectorAll('#views button').forEach(b => b.onclick = () => setView(b.dataset.v));
+document.querySelectorAll('#ovPop input').forEach(i => i.onchange = () => { S.ov[i.dataset.o] = i.checked; draw(); });
+$('fullBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('viewer').requestFullscreen && $('viewer').requestFullscreen();
+$('zIn').onclick = () => zoomMid(1.5); $('zOut').onclick = () => zoomMid(1 / 1.5); $('zoomPct').onclick = fit; $('zoomBtn').onclick = zoomToItem;
 $('missBtn').onclick = () => setTool(S.tool === 'miss' ? 'select' : 'miss');
+$('prevItem').onclick = () => selectItem(S.item - 1); $('nextItemBtn').onclick = () => selectItem(S.item + 1);
+$('playBtn').onclick = play;
 $('thr').oninput = e => setThr(parseFloat(e.target.value), true);
 $('useSug').onclick = () => { if (S.summary && S.summary.suggestion != null) setThr(S.summary.suggestion, true); };
-$('autoThr').onchange = e => api('/api/settings', {auto_threshold: e.target.checked}).then(refreshState);
+$('autoThr').onchange = e => api('/api/settings', {auto_threshold: e.target.checked}).then(() => refreshState());
 $('autoLearn').onchange = e => api('/api/settings', {auto_learn: e.target.checked});
 $('learnEvery').onchange = e => api('/api/settings', {learn_every: parseInt(e.target.value) || 10});
 $('learnBtn').onclick = () => learn(false);
 $('recalBtn').onclick = async () => { try { const j = await api('/api/recalibrate', {}); toast(j.version.note, 'good'); await refreshState(); await rescore(); } catch (e) { toast(e.message, 'bad'); } };
-document.querySelectorAll('#views button').forEach(b => b.onclick = () => setView(b.dataset.v));
-$('playBtn').onclick = play; $('firstBtn').onclick = () => { stopPlay(); goFrame(0); }; $('nextFBtn').onclick = () => { stopPlay(); goFrame(S.k + 1); };
-$('scrub').oninput = e => { stopPlay(); goFrame(+e.target.value); };
-$('nextBtn').onclick = nextItem;
-$('dataset').onchange = e => { S.dataset = e.target.value; renderQueue(); };
-document.addEventListener('mouseover', e => { const t = e.target.closest('[data-tip]'); const tip = $('tip');
-  if (!t) { tip.classList.add('hidden'); return; } tip.textContent = t.dataset.tip; const r = t.getBoundingClientRect();
-  tip.classList.remove('hidden'); tip.style.left = Math.min(window.innerWidth - 290, r.left) + 'px'; tip.style.top = (r.bottom + 6) + 'px'; });
-
-// ------------------------------------------------------------------ open data
-$('openData').onclick = () => $('drop').classList.remove('hidden');
-$('dropClose').onclick = () => $('drop').classList.add('hidden');
-$('chooseBtn').onclick = () => $('fileIn').click();
-$('fileIn').onchange = e => { if (e.target.files.length) upload(e.target.files); e.target.value = ''; };
-['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('hidden'); $('drop').classList.add('hover'); }));
-document.addEventListener('dragleave', e => { if (e.target === $('drop')) $('drop').classList.remove('hover'); });
-document.addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('hover'); if (e.dataTransfer.files.length) upload(e.dataTransfer.files); });
-async function upload(files) {
-  files = Array.from(files); if (files.length < 2) { toast('Choose at least 2 consecutive frames.', 'bad'); return; }
-  const fd = new FormData(); files.forEach(f => fd.append('files', f, f.name));
-  fd.append('opts', JSON.stringify({dark: $('oDark').value, role: $('oRole').value, title: $('oTitle').value}));
-  $('drop').classList.add('hidden'); loading(true, `Uploading ${files.length} frames…`);
-  try { const j = await api('/api/upload', fd, true); j.notes.forEach(n => toast(n, '', 7000)); await refreshList();
-    S.dataset = 'all'; $('dataset').value = 'all'; await openObs(j.sid); warmQueue(); }
-  catch (e) { toast(e.message, 'bad', 7000); loading(false); }
-}
 
 // ------------------------------------------------------------------ keys
+const KEYS = {'1': () => decide('escalate'), '2': () => decide('another_view'), '3': () => decide('dismiss'), u: undo, ' ': play,
+  enter: () => { if ($('nextBtn')) nextObs(); }, arrowright: () => { stopPlay(); goFrame(S.k + 1); }, arrowleft: () => { stopPlay(); goFrame(S.k - 1); },
+  home: () => goFrame(0), end: () => goFrame(1e9), j: () => selectItem(S.item + 1), k: () => selectItem(S.item - 1), arrowdown: () => selectItem(S.item + 1), arrowup: () => selectItem(S.item - 1),
+  n: () => moveObs(1), p: () => moveObs(-1), i: () => setView('image'), c: () => { if (!S.obs.single) setView('compare'); }, d: () => setView('diff'), l: () => setView('pipeline'),
+  m: () => $('missBtn').click(), h: () => { S.ov.heat = !S.ov.heat; document.querySelector('[data-o=heat]').checked = S.ov.heat; draw(); },
+  z: zoomToItem, f: fit, '+': () => zoomMid(1.5), '=': () => zoomMid(1.5), '-': () => zoomMid(1 / 1.5),
+  r: () => { if (S.view === 'pipeline') labelPipe(1); }, a: () => { if (S.view === 'pipeline') labelPipe(0); }};
 document.addEventListener('keydown', e => {
-  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  if (k === 'escape') { closePops(); openDrawer(false); $('guide').classList.add('hidden'); $('scrim').classList.add('hidden'); setTool('select'); S.drawing = null; draw(); return; }
-  if (k === '?' || (k === '/' && e.shiftKey)) { $('guideBtn').click(); return; }
-  if (!S.obs) return;
-  if (k === ' ') { e.preventDefault(); play(); }
-  else if (k === 'arrowright') { e.preventDefault(); stopPlay(); goFrame(S.k + 1); } else if (k === 'arrowleft') { e.preventDefault(); stopPlay(); goFrame(S.k - 1); }
-  else if (k === 'home') { stopPlay(); goFrame(0); } else if (k === 'end') { stopPlay(); goFrame(S.obs.frames.length - 1); }
-  else if (k === '1') decide('escalate'); else if (k === '2') decide('another_view'); else if (k === '3') decide('dismiss');
-  else if (k === 'r' && S.view === 'pipeline') labelPipe(1); else if (k === 'a' && S.view === 'pipeline') labelPipe(0);
-  else if (k === 'j' || k === 'arrowdown') { e.preventDefault(); selectItem(S.item + 1, true); } else if (k === 'k' || k === 'arrowup') { e.preventDefault(); selectItem(S.item - 1, true); }
-  else if (k === 'n') moveObs(1); else if (k === 'p') moveObs(-1);
-  else if (k === 'i') setView('image'); else if (k === 'c') setView('compare'); else if (k === 'd') setView('diff'); else if (k === 'l') setView('pipeline');
-  else if (k === 'm') setTool(S.tool === 'miss' ? 'select' : 'miss');
-  else if (k === 'h') { S.ov.heat = !S.ov.heat; document.querySelector('#ovPop input[data-o=heat]').checked = S.ov.heat; draw(); }
-  else if (k === 'z') $('zoomBtn').click(); else if (k === 'f') fit();
+  if (k === 'escape') { closeAll(); S.drawing = null; setTool('select'); return draw(); }
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === '?') return showModal('guide');
+  if (!S.obs || !$('scrim').classList.contains('hidden') || !KEYS[k]) return;
+  if ((k === ' ' || k === 'enter') && e.target.closest('button,summary')) { if (e.target.id !== 'view' && !e.target.closest('.ans,.obs')) return; }
+  e.preventDefault(); KEYS[k]();
 });
 
 // ------------------------------------------------------------------ start
 try { if (localStorage.getItem('tn_theme') === 'light') document.body.classList.add('light'); } catch (e) {}
-window.addEventListener('resize', resize);
-if (window.ResizeObserver) new ResizeObserver(() => resize()).observe($('viewer'));
-resize(); setThr(0.35, false);
-async function warmQueue() {
-  // analyse observations nobody has opened yet, one at a time, so the queue shows real counts and flags
+new ResizeObserver(() => resize()).observe($('viewer'));
+async function warmQueue() {                           // analyse the rest in the background, one at a time
   if (S.warming) return; S.warming = true;
-  try {
-    for (;;) {
-      const o = S.list.find(x => !x.analysed && x.sid !== S.sid);
-      if (!o) break;
-      try { const j = await api('/api/observe', {sid: o.sid}); Object.assign(o, {analysed: true, n_items: j.items.length, flagged: j.flagged, status: j.status, decided: j.decided}); renderQueue(); }
-      catch (e) { o.analysed = true; }
-    }
-  } finally { S.warming = false; }
+  try { for (let o; (o = S.list.find(x => !x.analysed && x.sid !== S.sid && !x.failed));) {
+    try { updateRow(await api('/api/observe', {sid: o.sid})); } catch (e) { o.failed = true; } } }
+  finally { S.warming = false; }
 }
-(async () => { await refreshList(); refreshState(); const first = visibleList()[0]; if (first) await openObs(first.sid); warmQueue(); })();
+(async () => { renderReview(); setThr(0.35, false);
+  try { const st = await api('/api/state'); if (!st.settings) throw 0; } catch (e) { S.offline = true; return showModal('offline'); }
+  await refreshList(); refreshState(); const first = visibleList()[0]; if (first) await openObs(first.sid); warmQueue(); })();
 </script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 Terranova Studio (review desk): look through observations, decide on every candidate the pipeline finds,
 and let the model learn from your decisions.
 
-    pip install flask pillow
+    pip install flask pillow pillow-heif        # pillow-heif: only needed for iPhone .HEIC photos
     python terranova_studio.py --run runs/ens_v4                      # open http://127.0.0.1:8765
     python terranova_studio.py --run runs/real_v5_s0 --front-end v5
     python terranova_studio.py --onnx runs/ens_v4/terranova_classifier.onnx    # scoring only, no learning
@@ -12,22 +12,26 @@ frontend_v4.py, frontend_v5.py, terranova_real.py, data.py).  It runs the SAME c
 real_eval.py, so what you see is what the model does.
 
 The desk
-  * Review queue (left): one row per observation = a set of consecutive frames.  "Open data" adds your frames
-    (FITS from NEOSSat or your camera; 16-bit TIFF / PNG work too).  "Practice set" makes simulated
-    observations with a known answer, so you can learn what real objects and artefacts look like and see your
-    accuracy before you label real data.  Practice decisions are never used for training.
-  * Viewer (middle): Image / Compare (swipe between the previous and current frame) / Difference / Pipeline
-    (the stage-by-stage animation: raw -> calibrated -> difference -> box scan -> line filters -> classifier).
-    Play the sequence, scrub frames, zoom (wheel), pan (drag), mark a missed streak (M, then drag).
-  * Review (right): every candidate TRACK (the same object linked across frames) and every strong single-frame
-    candidate is one item, with its per-frame classifier score against your threshold, and the frame-quality
-    warnings.  Decide with 1 = Escalate (real object), 2 = Request another view (no label, comes back later),
-    3 = Dismiss (artefact).  A decision labels every frame of the track.
-  * Model (top bar): threshold, "Learn now" / learn automatically every N labels, recalibrate, versions and
-    roll-back, exactly as before.  A new model is only KEPT if it is not worse on your 'check' labels (never
-    trained on) and on the synthetic validation set.
-  * Settings (gear): front end v3 / v4 / v5, k_line with a live preview of how many candidates it gives, max
-    candidates, border mask, star drift.
+  * Left: "Upload photos" (JPEG, PNG, HEIC, TIFF, FITS; or drop files anywhere) and the review queue.
+      - one photo        looks for streaks in that photo alone (see "Photos" below)
+      - several photos   taken in a row of the same view: lined up, subtracted, tracked, like camera frames;
+                         or separate photos, each analysed on its own
+      - FITS / 16-bit    camera frames, exactly as before
+    The Practice set is simulated with a known answer.  Practice decisions are never used for training.
+  * Middle: Photo / Compare / Difference / Pipeline.  Wheel or pinch zooms, drag pans; the image can never
+    leave the window.  M marks a streak the pipeline missed.
+  * Right: one candidate at a time, with the model's score against your cutoff, the reasons for and against,
+    and three answers: 1 Real object, 2 Unsure (no label), 3 Not real.  U undoes the last answer.
+  * Model (top bar): cutoff, learning, recalibration, versions and roll-back.
+
+Photos
+  * The classifier compares two frames (previous, current, difference).  A single photo has no previous frame,
+    so an EMPTY one (noise only) stands in for it.  Stars then cannot be subtracted: only elongated candidates
+    are kept, and scores are less reliable than on consecutive frames.
+  * Photos are reduced to at most PHOTO_MAX px (the flight camera is 1920 px wide; phone photos are blurrier
+    per pixel than the training data).  Their noise is correlated by JPEG / phone processing, so the noise
+    level is measured after the 3 x 3 box filter as well (photo_sigma).
+  * Decisions on photos are saved and exported but do not train the model unless you choose that at upload.
 
 Honest limits
   * Your decisions are a biased sample (you label what you look at).  Threshold and temperature suggestions are
@@ -52,6 +56,7 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
+import studio_checks as checks
 import terranova_reality_checks as rc
 
 try:
@@ -63,9 +68,17 @@ try:
 except ImportError:
     frontend_v5 = None
 
+try:                                      # iPhone photos (.heic)
+    import pillow_heif
+    pillow_heif.register_heif_opener()
+except ImportError:
+    pillow_heif = None
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CUT = 64
 BLOCK = 40
+PHOTO_MAX = 1920                          # px: longest side a photo is analysed at (the flight camera's width)
+PHOTO_CANDS = 400                         # most candidates of one photo that go to the classifier
 ANALYSIS_LOCK = threading.Lock()          # front-end install is global: one analysis at a time
 
 
@@ -83,6 +96,18 @@ def png_bytes(arr):
     buf = io.BytesIO()
     Image.fromarray(arr).save(buf, format="PNG", optimize=False, compress_level=3)
     return buf.getvalue()
+
+
+def jpg_bytes(arr):
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.fromarray(arr).save(buf, format="JPEG", quality=92)
+    return buf.getvalue()
+
+
+def natural(name):
+    """Sort key that puts IMG_9 before IMG_10."""
+    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", name)]
 
 
 def png_b64(arr):
@@ -132,11 +157,11 @@ def thumb(cut):
 
 
 def small(img8, width=168):
-    """Down-sampled thumbnail of an 8-bit image (block mean, no smoothing library needed)."""
-    h, w = img8.shape
+    """Down-sampled thumbnail of an 8-bit image, grey or colour (block mean)."""
+    h, w = img8.shape[:2]
     f = max(1, int(np.ceil(w / width)))
     hh, ww = h // f, w // f
-    return img8[:hh * f, :ww * f].reshape(hh, f, ww, f).mean(axis=(1, 3)).astype(np.uint8)
+    return img8[:hh * f, :ww * f].reshape(hh, f, ww, f, *img8.shape[2:]).mean(axis=(1, 3)).astype(np.uint8)
 
 
 def near_segment(x, y, seg, tol=6.0):
@@ -234,17 +259,129 @@ def load_any(path):
             exp = hd.get("EXPTIME", hd.get("EXPOSURE"))
             return dict(name=name, img=img, t=t, bad=np.zeros(img.shape, bool), mode="?",
                         exp=float(exp) if exp is not None else None, source="FITS")
-    from PIL import Image
+    return load_photo(path, name)
+
+
+def load_photo(path, name):
+    """A picture file.  8-bit pictures (phones, JPEG, screenshots) become source "Photo": rotated as the camera
+    intended, reduced to PHOTO_MAX px, with the colour version kept for display.  16-bit TIFF / PNG are camera
+    frames and stay untouched (source "image")."""
+    from PIL import Image, ImageOps
+    if name.lower().endswith((".heic", ".heif")) and pillow_heif is None:
+        raise ValueError("HEIC photos need one more package: run  pip install pillow-heif  and restart, "
+                         "or export the photo as JPEG")
     im = Image.open(path)
-    if im.mode in ("RGB", "RGBA", "P", "LA", "CMYK"):
-        im = im.convert("RGB")
-        a = np.asarray(im, np.float32)
-        img = 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
-    else:
-        img = np.asarray(im).astype(np.float32)
-    note = "8-bit image: noise is quantised; use 16-bit FITS/TIFF for real tests" if im.mode in ("L", "RGB", "RGBA", "P") else ""
-    return dict(name=name, img=np.ascontiguousarray(img), t=None, bad=np.zeros(img.shape, bool), mode="?",
-                exp=None, source="image", note=note)
+    blank = lambda img: np.zeros(img.shape, bool)
+    if im.mode.startswith("I") or im.mode == "F":
+        img = np.ascontiguousarray(np.asarray(im).astype(np.float32))
+        return dict(name=name, img=img, t=None, bad=blank(img), mode="?", exp=None, source="image")
+    ex = im.getexif()
+    sub = ex.get_ifd(0x8769) if ex else {}
+    t = None
+    try:
+        t = datetime.strptime(str(sub.get(36867) or ex.get(306)), "%Y:%m:%d %H:%M:%S")
+        t += timedelta(seconds=float("0." + str(sub.get(37521) or "0").strip()))
+    except (ValueError, TypeError):
+        pass
+    try:
+        exp = float(sub.get(33434))
+    except (ValueError, TypeError, ZeroDivisionError):
+        exp = None
+    im = ImageOps.exif_transpose(im)
+    if im.mode in ("RGBA", "LA", "P", "PA"):                       # transparent parts count as black
+        im = im.convert("RGBA")
+        im = Image.alpha_composite(Image.new("RGBA", im.size, (0, 0, 0, 255)), im)
+    im = im.convert("RGB")
+    size0 = im.size
+    if min(size0) < 2 * CUT:
+        raise ValueError(f"the picture is too small ({size0[0]} x {size0[1]} px; at least {2 * CUT} px a side)")
+    a = np.asarray(im, np.float32)
+    grey = Image.fromarray(0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2])
+    f = PHOTO_MAX / max(size0)
+    if f < 1:
+        size = (max(1, round(size0[0] * f)), max(1, round(size0[1] * f)))
+        grey, im = grey.resize(size, Image.BOX), im.resize(size, Image.BOX)
+    img = np.array(grey, np.float32)
+    n_sat = int((img >= 250).sum())
+    # +-0.5 level of dither: 8-bit skies are often one constant value, which would measure as zero noise
+    img += np.random.default_rng(0).uniform(-0.5, 0.5, img.shape).astype(np.float32)
+    return dict(name=name, img=img, rgb=np.asarray(im), t=t, bad=blank(img), mode="PHOTO", exp=exp, n_sat=n_sat,
+                source="Photo", size0=size0)
+
+
+def photo_sigma(diff):
+    """Noise of a photo's difference image.  JPEG and phone processing smooth the noise, so neighbouring pixels
+    agree and the 3 x 3 box filter averages it down less than for a real sensor; use the larger estimate, or
+    every lump of processed noise would become a candidate.  The two agree for independent pixels."""
+    from scipy import ndimage as nd
+    return float(max(rc.noise_sigma(diff), 3.0 * rc.noise_sigma(nd.uniform_filter(diff, 3)), 1e-3))
+
+
+def star_map(img):
+    """Where a photo has something bright on its own (stars, lights), grown by 3 px."""
+    from scipy import ndimage as nd
+    c = rc.calibrate_frame(img, np.zeros(img.shape, np.float32), BLOCK)
+    return nd.binary_dilation(nd.uniform_filter(c, 3) > 1.5 * photo_sigma(c), iterations=3)
+
+
+def star_shift(a, b):
+    """Sub-pixel (dy, dx) that lines a up with b: phase correlation on the central part, then two Lucas-Kanade
+    steps (same method as external_data.phase_shift)."""
+    from scipy import ndimage as nd
+    ny, nx = a.shape
+    c = (slice(ny // 8, ny - ny // 8), slice(nx // 8, nx - nx // 8))
+    a, b = np.clip(a[c], -50, 50), np.clip(b[c], -50, 50)
+    R = np.fft.rfft2(b) * np.conj(np.fft.rfft2(a))
+    r = np.fft.irfft2(R / np.maximum(np.abs(R), 1e-9), s=a.shape)
+    d = np.array(np.unravel_index(np.argmax(r), r.shape), float)
+    d = np.where(d > np.array(r.shape) / 2, d - np.array(r.shape), d)
+    for _ in range(2):
+        w = nd.shift(a, d, order=1, mode="nearest", prefilter=False)
+        gy, gx = np.gradient(w)
+        m = (np.abs(gy) + np.abs(gx)) > 1.0
+        if m.sum() < 50:
+            break
+        step = np.linalg.lstsq(np.stack([gy[m], gx[m]], 1), -(b - w)[m], rcond=None)[0]
+        if np.abs(step).max() > 2:
+            break
+        d = d + step
+    return d
+
+
+def align_photos(frames):
+    """Shift every photo onto the first one, so that stars cancel in the difference images.  Hand-held and
+    fixed-tripod photos drift by many pixels.  Translation only.  Returns a note for the person."""
+    from scipy import ndimage as nd
+    z = np.zeros(frames[0]["img"].shape, np.float32)
+
+    def flat(f):
+        c = rc.calibrate_frame(f["img"], z, BLOCK)
+        return np.clip(c / photo_sigma(c), -50, 50)
+
+    def corr(a, b, ok):
+        a, b = a[ok] - a[ok].mean(), b[ok] - b[ok].mean()
+        return float((a * b).sum() / max(np.sqrt((a * a).sum() * (b * b).sum()), 1e-9))
+
+    ref, moved, failed = flat(frames[0]), 0.0, []
+    for f in frames[1:]:
+        cur = flat(f)
+        d = star_shift(cur, ref)
+        out = nd.shift(np.ones(cur.shape, np.float32), d, order=1, mode="constant", cval=0, prefilter=False) < 0.999
+        before = corr(cur, ref, np.ones(cur.shape, bool))
+        after = corr(nd.shift(cur, d, order=1, mode="nearest", prefilter=False), ref, ~out) if (~out).mean() > 0.3 else -1
+        if max(before, after) < 0.4:              # same view: ~0.7; two different skies: < 0.3 (background only)
+            failed.append(f["name"])
+        if after <= before or np.hypot(*d) < 0.05:
+            continue
+        f["img"] = nd.shift(f["img"], d, order=1, mode="nearest", prefilter=False)
+        f["rgb"] = np.dstack([nd.shift(f["rgb"][..., i].astype(np.float32), d, order=1, mode="constant", prefilter=False)
+                              for i in range(3)]).astype(np.uint8)
+        f["bad"] = f["bad"] | out
+        moved = max(moved, float(np.hypot(*d)))
+    if failed:
+        return (f"{len(failed)} photo(s) could not be lined up with the first one, so stars will show up as false "
+                f"candidates. If these are different views, upload them as separate photos.")
+    return f"Photos lined up (largest shift {moved:.0f} px)." if moved >= 1 else ""
 
 
 def set_darks(frames, how):
@@ -347,7 +484,8 @@ class Models:
         self.lock = threading.RLock()
         self.camera = camera or "B 50mm f/1.4, 5.86um"
         self.torch_ok = False
-        self.net = self.onnx = None
+        self.net = self.onnx = self.onnx_path = None
+        self._hash = {}
         self.T = 1.0
         self.reason = ""
         vfile = os.path.join(store, "versions.json")
@@ -357,6 +495,7 @@ class Models:
             self.versions, self.active = st["versions"], st["active"]
         else:
             self.versions, self.active = [], None
+        self.name = os.path.basename(os.path.normpath(run)) if run else (os.path.basename(onnx_path) if onnx_path else "")
         base_pt = os.path.join(run, "model.pt") if run else None
         base_T = 1.0
         if run and os.path.exists(os.path.join(run, "model_card.json")):
@@ -366,19 +505,28 @@ class Models:
             if not any(v["id"] == "v000" for v in self.versions):
                 self.versions.insert(0, dict(id="v000", weights=os.path.abspath(base_pt), T=base_T, time=now(),
                                              note=f"starting model ({run})", report=None))
+            known = next((v for v in self.versions if v["weights"] == os.path.abspath(base_pt)), None)
+            if known is None:                              # the store was started with another run: use the one asked for
+                known = dict(id=f"v{len(self.versions):03d}", weights=os.path.abspath(base_pt), T=base_T, time=now(),
+                             note=f"starting model ({run})", report=None)
+                self.versions.append(known)
+                self.active = known["id"]
             if self.active is None:
                 self.active = "v000"
         elif run and os.path.exists(os.path.join(run, "terranova_classifier.onnx")) and not onnx_path:
             onnx_path = os.path.join(run, "terranova_classifier.onnx")      # e.g. an ensemble: ONNX only
+        # an ONNX-only model (an ensemble) scores with exactly that file, whatever versions the store holds
+        self.onnx_only = bool(onnx_path) and not (base_pt and os.path.exists(base_pt))
         try:
             import torch  # noqa: F401
             from model import TinyCNN  # noqa: F401
-            self.torch_ok = bool(self.versions)
+            self.torch_ok = bool(self.versions) and not self.onnx_only
         except Exception as e:
             self.reason = f"PyTorch / model.py not importable ({e})"
-        if not self.versions:
+        if self.onnx_only or not self.versions:
             if onnx_path:
                 import onnxruntime as ort
+                self.onnx_path = os.path.abspath(onnx_path)
                 self.onnx = ort.InferenceSession(onnx_path, providers=["CPUExecutionProvider"])
                 self.reason = "ONNX only: scoring works, learning needs --run with model.pt"
             else:
@@ -414,6 +562,15 @@ class Models:
     def use(self, vid):
         self._load(vid)
         self.save()
+
+    def identity(self):
+        """Exactly which model scores right now, for the export."""
+        v = self.version(self.active) if self.torch_ok else None
+        path = v["weights"] if v else self.onnx_path
+        if path and path not in self._hash:
+            self._hash[path] = checks.file_sha256(path)
+        return dict(name=self.name, version=self.label(), weights=os.path.basename(path) if path else None,
+                    weights_sha256=self._hash.get(path), temperature=float(v["T"]) if v else None)
 
     def label(self):
         if self.torch_ok:
@@ -632,8 +789,8 @@ def augment(x, rng):
 
 # ====================================================================== labels
 class Labels:
-    """Labelled cut-outs.  role: train | check | practice.  Practice labels (simulated observations with a
-    known answer) are kept for your score but never used to train, check or calibrate the model."""
+    """Labelled cut-outs.  role: train | check | practice | photo.  Practice labels (simulated observations with a
+    known answer) and photo labels are kept but never used to train, check or calibrate the model."""
 
     def __init__(self, store):
         self.dir = os.path.join(store, "cutouts")
@@ -693,7 +850,8 @@ class Labels:
         for r in self.rec.values():
             if r["role"] in ("train", "check"):
                 c[f"{r['role']}_{'real' if r['label'] else 'artifact'}"] += 1
-        c["missed"] = sum(r.get("stage") == "missed" for r in self.rec.values() if r["role"] != "practice")
+        c["missed"] = sum(r.get("stage") == "missed" for r in self.rec.values() if r["role"] in ("train", "check"))
+        c["photo"] = sum(r["role"] == "photo" for r in self.rec.values())
         c["practice"] = sum(r["role"] == "practice" for r in self.rec.values())
         return c
 
@@ -709,6 +867,7 @@ def analyse(sess, k, opts):
     a, b = fr[k - 1], fr[k]
     fe = opts.get("front_end", "v3")
     tm = {}
+    photo, single = b.get("source") == "Photo", bool(sess.get("single"))
     with ANALYSIS_LOCK:
         install_front_end(fe)
         t0 = time.perf_counter()
@@ -718,7 +877,7 @@ def analyse(sess, k, opts):
         t0 = time.perf_counter()
         prev_s = rc.register_shift(cal_prev, float(opts.get("drift", 0.0)))
         diff = (cal_cur - prev_s).astype(np.float32)
-        sigma = float(rc.noise_sigma(diff))
+        sigma = photo_sigma(diff) if photo else float(rc.noise_sigma(diff))
         tm["difference"] = time.perf_counter() - t0
         k_line, k_grow = float(opts.get("k_line", 4.75)), 3.5
         max_cands = int(opts.get("max_cands", 64))
@@ -739,14 +898,26 @@ def analyse(sess, k, opts):
         if bad[yi, xi] or xi < border or yi < border or xi >= nx - border or yi >= ny - border:
             continue
         keep.append(cd)
-    cands = keep
+    cands, n_raw = keep, len(keep)
+    if single:
+        # nothing to subtract the stars with, so only streak-shaped candidates mean anything
+        cands = [cd for cd in cands if cd["length"] >= 12 and
+                 (cd["stage"] == "line" or cd["length"] ** 2 >= 4.0 * cd["npix"])]
+    elif photo:
+        # imperfect line-up leaves dots where the stars are: drop short candidates that sit on a star of the
+        # previous photo (a moving object was somewhere else then)
+        stars = star_map(a["img"])
+        cands = [cd for cd in cands if cd["length"] >= 12 or not stars[int(np.clip(round(cd["y"]), 0, ny - 1)),
+                                                                      int(np.clip(round(cd["x"]), 0, nx - 1))]]
+    if photo and len(cands) > PHOTO_CANDS:
+        cands = sorted(cands, key=lambda cd: -cd["snr"])[:PHOTO_CANDS]
     t0 = time.perf_counter()
     cuts = rc.make_cutouts(cal_cur, prev_s, diff, sigma, cands, CUT, 3) if cands else np.zeros((0, 3, CUT, CUT), np.float32)
     p = MODELS.predict(cuts)
     tm["classifier"] = time.perf_counter() - t0
     group = f"{sess['fp']}:{k}"
     pair = dict(k=k, cal_cur=cal_cur, prev_s=prev_s, diff=diff, sigma=sigma, S=S, cands=cands, cuts=cuts, p=p,
-                group=group, opts=dict(opts), times=tm)
+                group=group, opts=dict(opts), times=tm, n_raw=n_raw)
     sess["pairs"][k] = pair
     sess.setdefault("img_cache", {}).clear()
     return pair
@@ -827,6 +998,8 @@ def role_for(sess, group):
     if sess.get("source") == "Simulated":
         return "practice"
     r = sess.get("role", "auto")
+    if sess.get("single") or (sess.get("source") == "Photo" and r == "auto"):
+        return "photo"                                     # kept and exported, never trains the model
     if r in ("train", "check"):
         return r
     return "check" if int(hashlib.sha1(group.encode()).hexdigest(), 16) % 5 == 0 else "train"
@@ -868,10 +1041,25 @@ def frame_quality(sess):
     for k, f in enumerate(fr):
         flags = []
         n_sat = int(f.get("n_sat") or 0)
+        if f.get("source") == "Photo":
+            if sess.get("single") and k == 0:
+                out.append(flags)
+                continue
+            if n_sat > 0.01 * f["img"].size:
+                flags.append(dict(kind="Overexposed", detail=f"{100 * n_sat / f['img'].size:.0f}% of the photo is pure "
+                                                             f"white; streaks there cannot be seen"))
+            if np.median(f["img"][::4, ::4]) > 110:
+                flags.append(dict(kind="Not a dark sky", detail="this photo is bright; the model only knows dark night "
+                                                                "skies, so its scores mean little here"))
+            elif k in sess["pairs"] and sess["pairs"][k]["n_raw"] > 1500:
+                flags.append(dict(kind="Busy photo", detail="a lot of detail besides stars (buildings, trees, clouds?); "
+                                                            "expect false candidates there"))
+            out.append(flags)
+            continue
         if n_sat >= 25:
             flags.append(dict(kind="Saturation", detail=f"{n_sat:,} saturated pixels: stray light or a very bright "
                                                        f"source; candidates near it are unreliable"))
-        nb = int(f["bad"].sum())
+        nb = int(f["bad"].sum())                           # dropped packets (never set for photos here)
         if nb:
             flags.append(dict(kind="Dropped data", detail=f"{nb:,} pixels lost in the downlink are masked"))
         if "ACQUIRE" in str(f.get("mode", "")).upper() or "SLEW" in str(f.get("mode", "")).upper():
@@ -902,6 +1090,7 @@ def link_tracks(sess, thr, max_singles=3, max_tracks=8, single_p=0.6):
     A single-frame candidate becomes an item only if the classifier is confident (fast crossers)."""
     from scipy.spatial import cKDTree
     ks = sorted(sess["pairs"])
+    slot = checks.health(sess)["slots"]                    # place in time: jumps where a frame is missing
     C = {k: sess["pairs"][k]["cands"] for k in ks}
     P = {k: sess["pairs"][k]["p"] for k in ks}
     has_p = any(len(P[k]) and np.isfinite(P[k]).any() for k in ks)
@@ -934,7 +1123,7 @@ def link_tracks(sess, thr, max_singles=3, max_tracks=8, single_p=0.6):
         while True:
             kk = sorted(m)
             pts = np.array([XY[k][m[k]] for k in kk])
-            t = np.array(kk, float)
+            t = np.array([slot[k] for k in kk], float)
             v = (pts[-1] - pts[0]) / max(t[-1] - t[0], 1)
             edge = kk[-1] if direction > 0 else kk[0]
             found = False
@@ -942,8 +1131,9 @@ def link_tracks(sess, thr, max_singles=3, max_tracks=8, single_p=0.6):
                 k = edge + direction * gap
                 if k not in trees or trees[k] is None:
                     continue
-                pred = XY[edge][m[edge]] + v * direction * gap
-                tol = 6.0 + 0.1 * np.linalg.norm(v) * gap
+                step = slot[k] - slot[edge]
+                pred = XY[edge][m[edge]] + v * step
+                tol = 6.0 + 0.1 * np.linalg.norm(v) * abs(step)
                 cand = trees[k].query_ball_point(pred, tol)
                 cand = [i for i in cand if ok[k][i] and ang_ok(C[k][i], v / max(np.linalg.norm(v), 1e-9))]
                 if cand:
@@ -960,7 +1150,7 @@ def link_tracks(sess, thr, max_singles=3, max_tracks=8, single_p=0.6):
             continue
         for a in np.flatnonzero(ok[kp]):
             ca = C[kp][a]
-            near = trees[k].query_ball_point(XY[kp][a], 3.0 * max(ca["length"], 8.0) + 60)
+            near = trees[k].query_ball_point(XY[kp][a], (3.0 * max(ca["length"], 8.0) + 60) * (slot[k] - slot[kp]))
             near = sorted((i for i in near if ok[k][i]), key=lambda i: np.hypot(*(XY[k][i] - XY[kp][a])))[:6]
             for b in near:
                 d = XY[k][b] - XY[kp][a]
@@ -978,7 +1168,7 @@ def link_tracks(sess, thr, max_singles=3, max_tracks=8, single_p=0.6):
             continue
         kk = sorted(m)
         pts = np.array([XY[k][m[k]] for k in kk])
-        t = np.array(kk, float)
+        t = np.array([slot[k] for k in kk], float)
         vfit = np.array([np.polyfit(t, pts[:, j], 1)[0] for j in (0, 1)])
         if np.linalg.norm(vfit) < 2.0:
             continue                                           # not moving: a residual that jitters in place
@@ -1020,6 +1210,63 @@ def link_tracks(sess, thr, max_singles=3, max_tracks=8, single_p=0.6):
     return items
 
 
+def photo_items(sess, thr, max_items=12):
+    """Review items of a single photo: every streak-shaped candidate the classifier accepts.  A long trail breaks
+    into several candidates; pieces on one line with the same direction are joined into one item."""
+    pair = sess["pairs"][1]
+    C, P = pair["cands"], pair["p"]
+    has_p = len(P) and np.isfinite(P).any()
+    order = sorted(range(len(C)), key=lambda i: -(C[i]["length"]))
+    groups = []
+    for i in order:
+        c = C[i]
+        if has_p and not P[i] >= thr:
+            continue
+        u = np.array([np.cos(c["angle"]), np.sin(c["angle"])])
+        xy = np.array([c["x"], c["y"]])
+        ends = [xy - u * c["length"] / 2, xy + u * c["length"] / 2]
+        for g in groups:
+            d = (c["angle"] - g["ang"] + np.pi / 2) % np.pi - np.pi / 2
+            rel = [e - g["xy"] for e in ends]
+            along = [float(r @ g["u"]) for r in rel]
+            perp = max(abs(float(r @ np.array([-g["u"][1], g["u"][0]]))) for r in rel)
+            tol = 5.0 + 0.01 * (g["hi"] - g["lo"])
+            gap = max(min(along) - g["hi"], g["lo"] - max(along))
+            if abs(d) < np.radians(8) and perp < tol and gap < max(60.0, 0.5 * (g["hi"] - g["lo"])):
+                g["lo"], g["hi"] = min(g["lo"], *along), max(g["hi"], *along)
+                g["idx"].append(i)
+                break
+        else:
+            groups.append(dict(xy=xy, u=u, ang=c["angle"], lo=-c["length"] / 2, hi=c["length"] / 2, idx=[i]))
+    items = []
+    for g in groups:
+        best = max(g["idx"], key=lambda i: (P[i] if has_p else C[i]["snr"]))
+        p = float(P[best]) if has_p else None
+        a, b = g["xy"] + g["u"] * g["lo"], g["xy"] + g["u"] * g["hi"]
+        items.append(dict(kind="photo", members=[[1, int(best)]], frames=[1], p=[p], score=p, n_pass=len(g["idx"]),
+                          pos=[[C[best]["x"], C[best]["y"]]], snr=[float(C[best]["snr"])],
+                          span=[float(v) for v in (*a, *b)], pieces=len(g["idx"])))
+    items.sort(key=lambda it: -(it["score"] if it["score"] is not None else it["snr"][0]))
+    items = items[:max_items]
+    for n, it in enumerate(items):
+        it["id"], it["n"] = sha(f"{sess['fp']}:{it['members'][0]}:photo", 10), n + 1
+    return items
+
+
+def build_items(sess):
+    if sess.get("single"):
+        return photo_items(sess, STATE["threshold"])
+    items = link_tracks(sess, STATE["threshold"])
+    if sess["source"] == "Photo":
+        # hand-held photos leave more dots than a camera on a mount: a dot must line up in 3 photos (the
+        # pipeline's confirmation rule); a streak also counts in 1 or 2
+        items = [it for it in items if len(it["members"]) >= 3 or
+                 all(sess["pairs"][k]["cands"][i]["length"] >= 12 for k, i in it["members"])]
+        for n, it in enumerate(items):
+            it["n"] = n + 1
+    return items
+
+
 def attach_truth(sess, items):
     truth = sess.get("truth")
     if truth is None:
@@ -1040,13 +1287,16 @@ def observe(sess, opts):
         analyse(sess, k, opts)
     sess["opts"] = dict(opts)
     old = {it["id"]: it for it in sess.get("items") or []}
-    items = link_tracks(sess, STATE["threshold"])
+    items = build_items(sess)
     attach_truth(sess, items)
     for it in items:                                      # keep decisions across re-analysis
         if it["id"] in old:
             it["decision"] = old[it["id"]].get("decision")
+            it["decided"] = old[it["id"]].get("decided")
     sess["items"] = items
-    sess["quality"] = frame_quality(sess)
+    sess["quality"] = checks.add_flags(sess, frame_quality(sess))
+    sess["check"] = checks.assess(sess)
+    sess["scored"] = scored_with()
     sess["analysed"] = time.time() - t0
     sess["img_cache"] = {}
     return obs_json(sess)
@@ -1065,18 +1315,26 @@ def obs_summary(sess):
     status = "done" if items and decided == len(items) else ("partial" if decided else "todo")
     if not items and sess.get("items") is not None:
         status = "done" if sess.get("seen") else "todo"
+        if (sess.get("check") or {}).get("state") == "inconclusive":
+            status = "inconclusive"                        # not checked, so never "done"
     return dict(sid=sess["sid"], name=sess["name"], title=sess.get("title", ""), source=sess["source"],
-                n_frames=len(sess["frames"]), n_items=len(items), n_tracks=n_tracks, decided=decided,
+                single=bool(sess.get("single")), cover=1 if sess.get("single") else 0,
+                n_frames=1 if sess.get("single") else len(sess["frames"]), n_items=len(items), n_tracks=n_tracks, decided=decided,
                 flagged=nflag > 0, subtitle=" + ".join(sub) if sub else ("no candidates" if sess.get("items") is not None
                                                                       else "not analysed yet"),
-                status=status, analysed=sess.get("items") is not None)
+                status=status, analysed=sess.get("items") is not None, state=(sess.get("check") or {}).get("state"))
 
 
 def obs_json(sess):
     fr = sess["frames"]
     ny, nx = fr[0]["img"].shape
     out = obs_summary(sess)
-    out.update(w=nx, h=ny, dark=sess.get("dark"), note=sess.get("note", ""), threshold=STATE["threshold"],
+    ps = np.concatenate([p["p"] for p in sess["pairs"].values()]) if sess["pairs"] else np.zeros(0)
+    ps = ps[np.isfinite(ps)]
+    out.update(checked=sum(len(p["cands"]) for p in sess["pairs"].values()),
+               best_p=float(ps.max()) if len(ps) else None, size0=fr[-1].get("size0"),
+               trains=role_for(sess, "x") in ("train", "check"))
+    out.update(check=sess.get("check"), w=nx, h=ny, dark=sess.get("dark"), note=sess.get("note", ""), threshold=STATE["threshold"],
                model=MODELS.label(), opts=sess.get("opts", {}), analysed_s=sess.get("analysed"),
                frames=[dict(k=k, name=f["name"], t=f["t"].isoformat() if f.get("t") else None,
                             exp=f.get("exp"), mode=f.get("mode", "?"),
@@ -1096,6 +1354,8 @@ def obs_json(sess):
                             stage=c.get("stage", "box"), p=None if not np.isfinite(pv) else float(pv),
                             thumb=thumb(pair["cuts"][i])))
         d["detail"] = mem
+        slot = checks.health(sess)["slots"]
+        d["span_slots"] = slot[it["frames"][-1]] - slot[it["frames"][0]]
         items.append(d)
     out["items"] = items
     out["misses"] = {int(k): [dict(lid=r["id"], seg=r["seg"], diag=r.get("diag", ""))
@@ -1113,7 +1373,9 @@ def frame_image(sess, kind, k):
     if key in cache:
         return cache[key]
     fr = sess["frames"]
-    if kind == "raw":
+    if kind in ("raw", "thumb") and "rgb" in fr[k]:        # a photo is shown as it is, in colour
+        arr = fr[k]["rgb"] if kind == "raw" else small(fr[k]["rgb"])
+    elif kind == "raw":
         arr = stretch_asinh(fr[k]["img"], ref=sess.get("stretch"))
     elif kind == "thumb":
         arr = small(stretch_asinh(fr[k]["img"], ref=sess.get("stretch")))
@@ -1141,24 +1403,94 @@ def frame_image(sess, kind, k):
         arr = heat_rgba(pair["S"], 3.5, kl + 3.0)
     else:
         raise KeyError(kind)
-    data = png_bytes(arr)
+    data = jpg_bytes(arr) if arr.ndim == 3 and arr.shape[2] == 3 else png_bytes(arr)
     if len(cache) > 64:
         cache.clear()
     cache[key] = data
     return data
 
 
-def new_session(frames, source, name=None, title="", note="", role="auto", dark="auto", truth=None, fp_parts=None):
+def scored_with():
+    return dict(MODELS.identity(), threshold=STATE["threshold"])
+
+
+def verify_export(path, folder):
+    """Analyse every observation of an exported review again, from the original files, and compare.
+    Returns 0 if everything was reproduced, 2 if anything differs or could not be checked."""
+    with open(path, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    if doc.get("format") != checks.EXPORT_FORMAT:
+        print("This export was made before the review checks existed: it has no fingerprints to compare.")
+        return 2
+    code = checks.code_hashes(HERE)
+    changed = [n for n in sorted(set(code) | set(doc["code_sha256"])) if code.get(n) != doc["code_sha256"].get(n)]
+    print("code: " + ("same as in the export" if not changed else "DIFFERENT: " + ", ".join(changed)))
+    wanted = {f["name"] for o in doc["observations"] for f in o["frames"]}
+    found = {}
+    for d, _, names in os.walk(folder):
+        for n in names:
+            if n in wanted or re.sub(r"^\d{3}_", "", n) in wanted:
+                p = os.path.join(d, n)
+                found.setdefault(checks.file_sha256(p), p)
+    bad = 0
+    for o in doc["observations"]:
+        want, diffs = o["scored_with"], []
+        for v in (MODELS.versions if MODELS.torch_ok else []):
+            if os.path.exists(v["weights"]) and v["T"] == want["temperature"] and \
+                    checks.file_sha256(v["weights"]) == want["weights_sha256"]:
+                MODELS._load(v["id"])
+                break
+        if MODELS.identity()["weights_sha256"] != want["weights_sha256"] or \
+                MODELS.identity()["temperature"] != want["temperature"]:
+            diffs.append(f"another model is loaded (the review used {want['name']} {want['version']})")
+        STATE["threshold"] = want["threshold"]
+        real = [f for f in o["frames"] if not f["made_up"]]
+        missing = [f["name"] for f in real if f["file_sha256"] not in found] if not o["practice"] else []
+        if missing:
+            diffs.append(f"original file not found or changed: {', '.join(missing[:3])}" + (" ..." if len(missing) > 3 else ""))
+        if not diffs:
+            if o["practice"]:
+                ob = practice_observation(*o["practice"])
+                sess = new_session(ob["frames"], "Simulated", truth=ob["truth"])
+            else:
+                frames = [dict(load_any(found[f["file_sha256"]]), name=f["name"], file_sha256=f["file_sha256"]) for f in real]
+                sess = new_session(frames, o["source"], dark=o["dark"], single=o["single"])
+            observe(sess, o["settings"])
+            diffs = checks.compare(o, checks.observation_record(sess))
+            SESSIONS.pop(sess["sid"])
+            ORDER.remove(sess["sid"])
+        bad += bool(diffs)
+        print(f"  {'DIFFERENT ' if diffs else 'reproduced'}  {o['name']}" + (": " + "; ".join(diffs) if diffs else ""))
+    print(f"{len(doc['observations']) - bad} of {len(doc['observations'])} observations reproduced")
+    print("This checks the analysis, not who made the decisions or where the files came from.")
+    return 2 if bad or not doc["observations"] else 0
+
+
+def practice_name():
+    return f"Practice {1 + sum(s['source'] == 'Simulated' for s in SESSIONS.values()):02d}"
+
+
+def new_session(frames, source, name=None, title="", note="", role="auto", dark="auto", truth=None, fp_parts=None,
+                single=False):
     sid = uuid.uuid4().hex[:10]
     if all(fr.get("t") is not None for fr in frames):
-        frames.sort(key=lambda fr: fr["t"])
+        frames.sort(key=lambda fr: (fr["t"], natural(fr["name"])))
     else:
-        frames.sort(key=lambda fr: fr["name"])
+        frames.sort(key=lambda fr: natural(fr["name"]))
+    checks.fingerprint(frames)                              # before photos are lined up, which changes them
+    if single:                                             # an empty previous frame: noise only, no stars
+        f = frames[0]
+        cal = rc.calibrate_frame(f["img"], np.zeros(f["img"].shape, np.float32), BLOCK)
+        noise = np.random.default_rng(1).normal(0, photo_sigma(cal), cal.shape).astype(np.float32)
+        frames.insert(0, dict(f, name="(empty frame)", img=noise, rgb=np.zeros_like(f["rgb"]), n_sat=0))
+        dark = "none"
+    elif source == "Photo":
+        note = "; ".join(x for x in (note, align_photos(frames)) if x)
     dark_note = set_darks(frames, dark)
-    med, mad = robust(frames[0]["img"][::4, ::4])
+    med, mad = robust(frames[-1 if single else 0]["img"][::4, ::4])
     sess = dict(sid=sid, frames=frames, pairs={}, role=role, source=source, title=title, note=note,
                 fp=sha("|".join(sorted(fp_parts or [fr["name"] for fr in frames]))), dark=dark_note,
-                truth=truth, stretch=(med, mad), items=None, created=now())
+                truth=truth, stretch=(med, mad), dark_how=dark, items=None, single=single, created=now())
     sess["name"] = name or f"Observation {len(SESSIONS) + 1:02d}"
     SESSIONS[sid] = sess
     ORDER.append(sid)
@@ -1229,33 +1561,57 @@ def make_app(args):
 
     @app.post("/api/upload")
     def upload():
-        files = request.files.getlist("files")
-        if len(files) < 2:
-            return err("open at least 2 consecutive frames: each pair of frames makes one difference image")
+        """Photos or camera frames.  opts.mode: "sequence" (same view, one after the other), "separate" (each
+        photo on its own), or "auto" (one photo -> separate, otherwise a sequence)."""
+        files = [f for f in request.files.getlist("files") if f.filename]
         opts = json.loads(request.form.get("opts", "{}"))
+        if not files:
+            return err("no files were received")
+        separate = opts.get("mode") == "separate" or len(files) == 1
         d = os.path.join(args.store, "uploads", uuid.uuid4().hex[:10])
         os.makedirs(d, exist_ok=True)
-        frames, fp_parts = [], []
-        for f in files:
-            name = os.path.basename(f.filename)
-            path = os.path.join(d, name)
+        frames, notes = [], []
+        for i, f in enumerate(files):
+            name = os.path.basename(f.filename.replace("\\", "/"))
+            path = os.path.join(d, f"{i:03d}_{name}")
             f.save(path)
-            fp_parts.append(f"{name}:{os.path.getsize(path)}")
             try:
-                frames.append(load_any(path))
+                fr = load_any(path)
+                fr["name"] = name
+                fr["fp"] = f"{name}:{os.path.getsize(path)}"
+                fr["file_sha256"] = checks.file_sha256(path)
+                if separate and fr["source"] != "Photo":
+                    raise ValueError("a camera frame (FITS or 16-bit) needs the frame before or after it: "
+                                     "choose at least 2 consecutive frames")
+                frames.append(fr)
             except Exception as e:
-                return err(f"could not read {name}: {e}")
+                msg = "not a picture or FITS file" if type(e).__name__ == "UnidentifiedImageError" else str(e)
+                if not separate or len(files) == 1:
+                    return err(f"Could not use {name}: {msg}")
+                notes.append(f"Skipped {name}: {msg}")
+        if not frames:
+            return err("; ".join(notes))
+        role, title = opts.get("role", "auto"), opts.get("title") or ""
+        if separate:
+            made = [new_session([fr], "Photo", name=fr["name"], role=role, title=title, fp_parts=[fr["fp"], "single"],
+                                single=True)["sid"] for fr in frames]
+            return jsonify(sid=made[0], made=made, notes=notes)
+        if len({fr["source"] == "Photo" for fr in frames}) > 1:
+            return err("Upload photos and camera frames (FITS, 16-bit) separately.")
         shapes = {fr["img"].shape for fr in frames}
         if len(shapes) > 1:
-            return err(f"frames have different sizes: {sorted(shapes)}")
-        notes = sorted({fr.get("note", "") for fr in frames} - {""})
-        modes = sorted({fr["mode"] for fr in frames} - {"?"})
-        if any("ACQUIRE" in m for m in modes):
-            notes.append("some frames are ST_ACQUIRE (slewing): stars are streaks there, expect false candidates")
+            return err("These pictures have different sizes, so they cannot be compared with each other. "
+                       "Upload them as separate photos.")
+        if any("ACQUIRE" in fr["mode"] for fr in frames):
+            notes.append("Some frames are ST_ACQUIRE (slewing): stars are streaks there, expect false candidates")
         src = frames[0]["source"]
-        sess = new_session(frames, src, role=opts.get("role", "auto"), dark=opts.get("dark", "auto"),
-                           fp_parts=fp_parts, note="; ".join(notes), title=opts.get("title") or frames[0]["name"])
-        return jsonify(sid=sess["sid"], summary=obs_summary(sess), notes=notes)
+        try:
+            sess = new_session(frames, src, role=role, dark=opts.get("dark", "auto"), title=title or frames[0]["name"],
+                               name=f"{min((fr['name'] for fr in frames), key=natural)} + {len(frames) - 1}" if src == "Photo" else None,
+                               fp_parts=[fr["fp"] for fr in frames], note="; ".join(notes))
+        except Exception as e:
+            return err(f"Could not prepare the frames: {e}", 500)
+        return jsonify(sid=sess["sid"], made=[sess["sid"]], notes=[])
 
     @app.post("/api/practice")
     def practice():
@@ -1265,8 +1621,8 @@ def make_app(args):
         made = []
         for i in range(n):
             ob = practice_observation(i, seed)
-            sess = new_session(ob["frames"], "Simulated", truth=ob["truth"], fp_parts=[f"practice:{seed}:{i}"])
-            sess["scenario"] = ob["title"]
+            sess = new_session(ob["frames"], "Simulated", name=practice_name(), truth=ob["truth"], fp_parts=[f"practice:{seed}:{i}"])
+            sess["scenario"], sess["practice"] = ob["title"], [i, seed]
             made.append(sess["sid"])
         return jsonify(made=made)
 
@@ -1291,7 +1647,8 @@ def make_app(args):
             data = frame_image(sess, kind, k)
         except KeyError:
             return err("no such image", 404)
-        return Response(data, mimetype="image/png", headers={"Cache-Control": "no-store"})
+        return Response(data, mimetype="image/jpeg" if data[:2] == b"\xff\xd8" else "image/png",
+                        headers={"Cache-Control": "no-store"})
 
     @app.post("/api/decide")
     def decide():
@@ -1319,6 +1676,7 @@ def make_app(args):
                        model=MODELS.label(), front_end=pair["opts"].get("front_end"), time=now())
             LABELS.put(rec, pair["cuts"][i])
         it["decision"] = None if dec == "clear" else dec
+        it["decided"] = None if dec == "clear" else dict(time=now(), **(sess.get("scored") or {}))
         if lab is not None and sess["source"] != "Simulated":
             after_label()
         out = dict(item=it["id"], decision=it["decision"], summary=label_summary(), obs=obs_summary(sess),
@@ -1340,7 +1698,10 @@ def make_app(args):
                                           frames=[s["frames"][k]["name"] for k in it["frames"]], kind=it["kind"],
                                           decision=it["decision"], positions=it["pos"], p=it["p"],
                                           truth=it.get("truth")))
-        body = json.dumps(dict(exported=now(), model=MODELS.label(), threshold=STATE["threshold"],
+        seen = [SESSIONS[s] for s in ORDER if s in SESSIONS and SESSIONS[s].get("items") is not None]
+        body = json.dumps(dict(format=checks.EXPORT_FORMAT, exported=now(), model=MODELS.label(), threshold=STATE["threshold"],
+                               model_now=MODELS.identity(), code_sha256=checks.code_hashes(HERE), versions=checks.environment(),
+                               observations=[checks.observation_record(s) for s in seen],
                                decisions=decisions, labels=list(LABELS.rec.values())), indent=1, default=float)
         return Response(body, mimetype="application/json",
                         headers={"Content-Disposition": f"attachment; filename=terranova_review_{datetime.now():%Y%m%d_%H%M}.json"})
@@ -1369,11 +1730,14 @@ def make_app(args):
         for pair in sess["pairs"].values():
             pair["p"] = MODELS.predict(pair["cuts"])
         if sess.get("items") is not None:
-            old = {it["id"]: it.get("decision") for it in sess["items"]}
-            sess["items"] = link_tracks(sess, STATE["threshold"])
+            old = {it["id"]: it for it in sess["items"]}
+            sess["items"] = build_items(sess)
             attach_truth(sess, sess["items"])
             for it in sess["items"]:
-                it["decision"] = old.get(it["id"])
+                it["decision"] = old.get(it["id"], {}).get("decision")
+                it["decided"] = old.get(it["id"], {}).get("decided")
+            sess["check"] = checks.assess(sess)
+            sess["scored"] = scored_with()
         return jsonify(obs_json(sess))
 
     @app.post("/api/label")
@@ -1421,8 +1785,8 @@ def make_app(args):
             best = max(ps) if ps else float("nan")
             if np.isfinite(best) and best < thr:
                 diag = (f"Classifier miss: the front end found it ({len(on)} candidate(s) on the line) but the best "
-                        f"score was p = {best:.2f}, below your threshold {thr:.2f}.  Escalate it: fine-tuning fixes "
-                        f"this kind of miss.")
+                        f"score was p = {best:.2f}, below your threshold {thr:.2f}.  Marking it real teaches "
+                        f"the model this kind of miss.")
             else:
                 diag = (f"Not a miss at the current threshold: {len(on)} candidate(s) lie on this line"
                         + (f" (best p = {best:.2f})." if np.isfinite(best) else "."))
@@ -1434,13 +1798,13 @@ def make_app(args):
                     pair["S"] = line_map(pair["diff"], pair["sigma"], pair["opts"].get("front_end", "v3"))
             pk = peak_near(pair["S"], seg)
             if np.isfinite(pk) and pk >= kl:
-                diag = (f"Front-end miss, but the line filters DO respond here (peak {pk:.2f} >= threshold {kl:.2f}).  "
-                        f"The blob was dropped by the candidate cap or because it touched a box candidate: raise "
-                        f"'max candidates' or try front end v5.")
+                diag = (f"The line filter did respond here ({pk:.2f}, threshold {kl:.2f}), but the candidate was dropped: "
+                        f"too short, touching another candidate, or over the limit.  Try a higher 'Max line cands' in "
+                        f"Model > Detection settings.")
             elif np.isfinite(pk):
-                diag = (f"Front-end miss: line-filter peak {pk:.2f} is below the threshold {kl:.2f}, so no candidate "
-                        f"was made and the classifier never saw it.  Lowering k_line by {kl - pk + 0.05:.2f} would catch "
-                        f"it: use the k_line preview to see how many extra false candidates that costs.  Training "
+                diag = (f"Too faint for the front end: line-filter peak {pk:.2f}, threshold {kl:.2f}, so no candidate "
+                        f"was made and the classifier never saw it.  Lowering the line threshold by {kl - pk + 0.05:.2f} would "
+                        f"catch it; Model > Detection settings shows how many extra false candidates that costs.  Training "
                         f"cannot fix this one.")
             else:
                 diag = "Front-end miss: nothing in the line-filter map along this line (inside the masked border?)."
@@ -1484,8 +1848,8 @@ def make_app(args):
     def state():
         return jsonify(model=MODELS.label(), can_learn=MODELS.torch_ok, reason=MODELS.reason,
                        versions=[dict(id=v["id"], note=v["note"], time=v["time"], T=v["T"],
-                                      report=v.get("report")) for v in MODELS.versions],
-                       active=MODELS.active, status=MODELS.status, settings=STATE,
+                                      report=v.get("report")) for v in ([] if MODELS.onnx_only else MODELS.versions)],
+                       name=MODELS.name, active=MODELS.active, status=MODELS.status, settings=STATE,
                        guard=MODELS.guard["path"] if MODELS.guard else None,
                        front_end=args.front_end, has_v4=frontend_v4 is not None, has_v5=frontend_v5 is not None,
                        summary=label_summary(), since_learn=LABELS.since_learn)
@@ -1580,6 +1944,8 @@ def main():
     ap.add_argument("--practice", type=int, default=8, help="practice observations made at start (0 = none)")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--verify", metavar="EXPORT.json", help="analyse an exported review again and compare, then quit")
+    ap.add_argument("--frames", help="with --verify: folder with the original files (default: the store's uploads)")
     args = ap.parse_args()
     ARGS = args
     if args.front_end == "v4" and frontend_v4 is None:
@@ -1591,11 +1957,14 @@ def main():
     install_front_end(args.front_end)
     MODELS = Models(args.run, args.onnx, args.store, args.guard, args.anchor, not args.no_anchor, args.camera)
     LABELS = Labels(args.store)
+    if args.verify:
+        raise SystemExit(verify_export(args.verify, args.frames or os.path.join(args.store, "uploads")))
     for i in range(args.practice):
         ob = practice_observation(i, 0)
-        sess = new_session(ob["frames"], "Simulated", truth=ob["truth"], fp_parts=[f"practice:0:{i}"])
+        sess = new_session(ob["frames"], "Simulated", name=practice_name(), truth=ob["truth"], fp_parts=[f"practice:0:{i}"])
+        sess["practice"] = [i, 0]
         sess["scenario"] = ob["title"]         # not shown while reviewing: it would give the answer away
-    print(f"model: {MODELS.label()}  {MODELS.reason}")
+    print(f"model: {MODELS.label()} ({MODELS.name or '-'})  {MODELS.reason}")
     print(f"guard set: {MODELS.guard['path'] if MODELS.guard else 'none found'}")
     print(f"labels so far: {LABELS.counts()}")
     print(f"open http://{args.host}:{args.port}")
